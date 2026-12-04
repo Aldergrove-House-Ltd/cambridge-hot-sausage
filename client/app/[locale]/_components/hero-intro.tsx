@@ -32,19 +32,20 @@ export function HeroIntro() {
       className="relative isolate flex h-full min-h-dvh w-full flex-col items-center justify-center gap-6 overflow-hidden px-6 text-center"
     >
       <CambridgeSketchBg />
-      {/* Cream wash behind the hero copy (reaching down to the buttons) so
-          the full-bleed sketch never fights the text */}
+      {/* A soft cream wash just behind the hero copy, kept tight so the
+          drawing's detail shows around it; the text itself carries a glow
+          of the page colour (.hero-copy) so the linework never fights it */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-[5] bg-[radial-gradient(ellipse_60%_56%_at_center,rgba(245,241,232,0.92)_0%,rgba(245,241,232,0.72)_38%,rgba(245,241,232,0)_72%)]"
+        className="pointer-events-none absolute inset-0 -z-[5] bg-[radial-gradient(ellipse_44%_32%_at_center,rgba(245,241,232,0.86)_0%,rgba(245,241,232,0.62)_48%,rgba(245,241,232,0)_100%)]"
       />
-      <span className="hero-item text-xs uppercase tracking-[0.3em] text-brand-sage">
+      <span className="hero-item hero-copy text-xs uppercase tracking-[0.3em] text-brand-sage">
         {tHome("hero.eyebrow")}
       </span>
-      <h1 className="hero-item max-w-4xl text-balance font-display text-4xl leading-tight text-accent sm:text-6xl">
+      <h1 className="hero-item hero-copy max-w-4xl text-balance font-display text-4xl leading-tight text-accent sm:text-6xl">
         {tHome("hero.title")}
       </h1>
-      <p className="hero-item max-w-xl text-balance text-base text-foreground/80 sm:text-lg">
+      <p className="hero-item hero-copy max-w-xl text-balance text-base text-foreground/80 sm:text-lg">
         {tHome("hero.subtitle")}
       </p>
       <div className="hero-item flex flex-wrap items-center justify-center gap-3">
@@ -54,8 +55,7 @@ export function HeroIntro() {
           </Button>
         </Link>
         <Link href="/events">
-          {/* Cream fill keeps the outline button legible over the sketch */}
-          <Button variant="outline" size="lg" className="bg-brand-cream/85 backdrop-blur-sm">
+          <Button variant="primary" size="lg">
             {tCommon("actions.bookEvent")}
           </Button>
         </Link>

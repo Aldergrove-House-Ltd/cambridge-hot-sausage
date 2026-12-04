@@ -164,69 +164,45 @@
   }
 }
 
-/* ─── Hero: Cambridge sketch backdrop ───────────────────────────────
-   The stage is the hero's own box: a size container (so the sketch can be
+/* ─── Hero: King's College backdrop ─────────────────────────────────
+   The stage is the hero's own box: a size container (so the drawing can be
    sized in cq units) with a soft fade into the next section. Fades are CSS
-   masks, not SVG masks — those made the sketch ~50x slower to rasterise. */
+   masks, not SVG masks — those make an SVG far slower to rasterise. */
 .hero-sketch-stage {
   container-type: size;
   -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
   mask-image: linear-gradient(to bottom, #000 86%, transparent);
 }
 
-/* Geometry shared by the sketch frame and its mirrored side extensions.
-   --sketch-ratio (width / height) is set inline from the component; cq units
-   resolve against the stage (the hero box). */
+/* Where the drawing sits. --focus is a point across the drawing (a fraction
+   of its width) that lands in the middle of the screen, clamped so the
+   drawing still covers the hero; --sketch-ratio (width / height) is set
+   inline from the component; cq units resolve against the stage (the hero
+   box). The chapel's west front is the middle of the drawing, so the chapel
+   is centred on every screen, with its south side running back to the right.
+   Phones: the drawing covers the hero, bottom-aligned. From 40rem: the
+   turret tips (10.6% down the drawing) sit just under the navigation and the
+   river at 89% meets the foot of the hero, widened to cover the hero if that
+   would leave gaps at the sides. */
 .hero-sketch {
-  /* Phones: cover the hero's full height, cropping the sides around the
-     chapel — the whole scene from towers to river fits vertically. */
-  --sketch-w: max(100cqw, 100cqh * var(--sketch-ratio));
+  --focus: 0.5; /* centre of the chapel's west front */
   --sketch-h: max(100cqh, 100cqw / var(--sketch-ratio));
-  --sketch-left: calc((100cqw - var(--sketch-w)) * 0.74);
+  --sketch-w: calc(var(--sketch-h) * var(--sketch-ratio));
+  --sketch-left: clamp(100cqw - var(--sketch-w), 50cqw - var(--focus) * var(--sketch-w), 0px);
   --sketch-top: calc(100cqh - var(--sketch-h));
 }
 @media (min-width: 40rem) {
-  /* Wider screens: fit the band from the tower tips (15.5% down the
-     engraving) to the water below the punt (86%) into the hero, with the tips
-     just under the navbar. Whatever width is left over is filled by the
-     mirrored extensions. */
   .hero-sketch {
-    --sketch-h: calc((100cqh - 5.75rem) / (0.86 - 0.155));
-    --sketch-w: calc(var(--sketch-h) * var(--sketch-ratio));
-    --sketch-left: calc((100cqw - var(--sketch-w)) / 2);
-    --sketch-top: calc(5.75rem - 0.155 * var(--sketch-h));
+    --sketch-h: max((100cqh - 5.75rem) / (0.89 - 0.106), 100cqw / var(--sketch-ratio));
+    --sketch-top: calc(5.75rem - 0.106 * var(--sketch-h));
   }
 }
-.hero-sketch-frame,
-.hero-sketch-mirror {
+.hero-sketch-frame {
   position: absolute;
   top: var(--sketch-top);
   left: var(--sketch-left);
   width: var(--sketch-w);
   height: var(--sketch-h);
-}
-/* Mirrored copies sit edge-to-edge with the frame, so the join is seamless.
-   Masks are in the copy's own (pre-flip) coordinates. */
-.hero-sketch-mirror {
-  scale: -1 1;
-}
-.hero-sketch-mirror-left {
-  /* Trees and bank, fading out towards the screen edge */
-  left: calc(var(--sketch-left) - var(--sketch-w));
-  -webkit-mask-image: linear-gradient(to right, #000 25%, transparent 90%);
-  mask-image: linear-gradient(to right, #000 25%, transparent 90%);
-}
-.hero-sketch-mirror-right {
-  /* Bridge and river only — a mirrored chapel end would read as twin towers */
-  left: calc(var(--sketch-left) + var(--sketch-w));
-  -webkit-mask-image:
-    linear-gradient(to left, #000 25%, transparent 90%),
-    linear-gradient(to bottom, transparent 52%, #000 64%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to left, #000 25%, transparent 90%),
-    linear-gradient(to bottom, transparent 52%, #000 64%);
-  mask-composite: intersect;
 }
 
 /* The sketch "inks in" from the bottom upwards: a soft-edged gradient mask
@@ -255,10 +231,19 @@
   }
 }
 
+/* The hero copy sits on the drawing: a glow of the page colour keeps the
+   linework behind it from crossing the letters */
+.hero-copy {
+  text-shadow:
+    0 0 3px var(--background),
+    0 0 10px var(--background),
+    0 0 22px var(--background);
+}
+
 /* Sunlight glinting on the Cam — drifts downstream, then fades */
 .hero-glint {
   stroke: var(--color-brand-gold);
-  stroke-width: 3;
+  stroke-width: 4;
   stroke-linecap: round;
   opacity: 0;
   animation: hero-glint 7s ease-in-out infinite;
@@ -290,6 +275,103 @@
   to { transform: scaleY(0.3); }
 }
 
+/* The drawing's moving parts (punts and their punters, people walking
+   along the path, the willow's strands, clouds) are a second SVG generated
+   with it, /img/kings-college-live.svg, inlined over it once loaded. Its
+   ink is mixed to the drawing's own strength (the opacity of its layer);
+   shapes of class "k" are filled with the page colour, so whatever passes
+   in front hides the drawing behind it. Each animated group moves about
+   its own origin, which the generator places, over the range and timing
+   its custom properties give. The layer is composited on its own, so the
+   movement never makes the large drawing repaint. */
+.hero-live {
+  --hk-ink: color-mix(in srgb, var(--color-brand-maroon) 45%, var(--background));
+  color: var(--hk-ink);
+  will-change: transform;
+  animation: hero-live-in 1.4s ease-out both;
+}
+@media (min-width: 40rem) {
+  .hero-live {
+    --hk-ink: color-mix(in srgb, var(--color-brand-maroon) 55%, var(--background));
+  }
+}
+.hero-live svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-live .k {
+  fill: var(--background);
+  stroke: none;
+}
+@keyframes hero-live-in {
+  from { opacity: 0; }
+}
+/* Along the river or the path: a scaling about the vanishing point */
+.hk-glide {
+  animation: hk-glide var(--gd) linear var(--gt) infinite;
+}
+@keyframes hk-glide {
+  from { transform: scale(var(--s0)); }
+  to { transform: scale(var(--s1)); }
+}
+.hk-drift {
+  animation: hk-drift var(--dd) linear var(--dt) infinite;
+}
+@keyframes hk-drift {
+  from { transform: translateX(var(--x0)); }
+  to { transform: translateX(var(--x1)); }
+}
+.hk-sway {
+  animation: hk-sway var(--wd) ease-in-out var(--wt) infinite alternate;
+}
+@keyframes hk-sway {
+  from { transform: skewX(var(--wa)); }
+  to { transform: skewX(var(--wb)); }
+}
+/* The punter's stroke: push the pole back, then lift it out of the water
+   and swing it forward again */
+.hk-row {
+  animation: hk-row var(--rd) ease-in-out var(--rt) infinite;
+}
+@keyframes hk-row {
+  0%, 100% { transform: rotate(9deg); }
+  58% { transform: rotate(-11deg); }
+}
+.hk-slide {
+  animation: hk-slide var(--rd) ease-in-out var(--rt) infinite;
+}
+@keyframes hk-slide {
+  0%, 56%, 100% { transform: none; }
+  78% { transform: translate(var(--sx), var(--sy)); }
+}
+/* Frame by frame (strides, ripples): each frame shows for an equal share
+   of the cycle; all but the first are hidden until animated */
+.hk-f2 {
+  animation: hk-f2 var(--fp) step-end var(--ft) infinite;
+}
+.hk-f3 {
+  animation: hk-f3 var(--fp) step-end var(--ft) infinite;
+}
+.hk-off {
+  opacity: 0;
+}
+@keyframes hk-f2 {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes hk-f3 {
+  0% { opacity: 1; }
+  33.333%, 100% { opacity: 0; }
+}
+/* Nothing moves while the hero is covered by the page scrolled over it */
+.hero-paused .hero-live *,
+.hero-paused .hero-glint,
+.hero-paused .hero-bird,
+.hero-paused .hero-bird svg {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-sketch {
     animation: none;
@@ -299,6 +381,10 @@
   .hero-glint,
   .hero-bird {
     display: none;
+  }
+  .hero-live,
+  .hero-live * {
+    animation: none;
   }
 }
 
