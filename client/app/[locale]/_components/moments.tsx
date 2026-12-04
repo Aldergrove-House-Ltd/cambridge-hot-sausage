@@ -6,62 +6,18 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
+import type { GalleryPhoto } from "@/types/gallery";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// TODO: replace with final asset URLs (Cloudinary) when ready.
-const PHOTOS: { src: string; alt: string; w: number; h: number }[] = [
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/downloadwedding.webp",
-    alt: "The Hot Sausage Company at a wedding",
-    w: 1024,
-    h: 768,
-  },
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/D93065F5-7B75-4242-8E1A-0EA8910C8F67_1610880375.jpeg",
-    alt: "Behind the barrow",
-    w: 1024,
-    h: 1024,
-  },
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/IMG_1374-1024x575.jpg",
-    alt: "Fitzroy Street regulars",
-    w: 1024,
-    h: 575,
-  },
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/8234e7ab-7da6-4dcb-b606-291fe0ccb382-1-1024x768.jpg",
-    alt: "Service with a smile",
-    w: 1024,
-    h: 768,
-  },
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/IMG_1676-1024x768.jpg",
-    alt: "Sausages on the grill",
-    w: 1024,
-    h: 768,
-  },
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/IMG_1392-1024x575.jpg",
-    alt: "Late-night Cambridge",
-    w: 1024,
-    h: 575,
-  },
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/download-090-918x1024.webp",
-    alt: "The Victorian-style barrow",
-    w: 918,
-    h: 1024,
-  },
-  {
-    src: "https://www.hotsausagecompany.com/wp-content/uploads/2022/03/download-101-1024x768.webp",
-    alt: "Cambridge celebrations",
-    w: 1024,
-    h: 768,
-  },
-];
+const INSTAGRAM_URL = "https://www.instagram.com/the_hot_sausage_company";
 
-export function Moments() {
+/**
+ * Pinned, horizontally scrolling photo carousel. The photos come from the
+ * admin (Website → Homepage photos) via getGalleryPhotos(); the last card
+ * points visitors to Instagram for everything newer.
+ */
+export function Moments({ photos }: { photos: GalleryPhoto[] }) {
   const root = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -77,7 +33,7 @@ export function Moments() {
 
       const ctx = gsap.context(() => {
         // Pinned horizontal scroll
-        const getDistance = () => track.scrollWidth - window.innerWidth;
+        const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
 
         const tween = gsap.to(track, {
           x: () => -getDistance(),
@@ -142,26 +98,57 @@ export function Moments() {
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <div
             ref={trackRef}
-            className="flex h-full w-max items-stretch gap-5 pl-[10vw] pr-[10vw] will-change-transform sm:gap-8"
+            // min-w-full + justify-center: a short list sits in the middle
+            // instead of hugging the left edge.
+            className="flex h-full w-max min-w-full items-stretch justify-center gap-5 pl-[10vw] pr-[10vw] will-change-transform sm:gap-8"
           >
-            {PHOTOS.map((p, i) => (
-              <figure
-                key={p.src}
-                className="group relative h-full shrink-0 overflow-hidden rounded-3xl bg-brand-ink/5 shadow-[0_30px_60px_-25px_rgba(43,43,43,0.45)] ring-1 ring-brand-maroon/10 transition-transform duration-500 ease-out hover:-translate-y-2"
-                style={{ aspectRatio: `${p.w} / ${p.h}` }}
+            {photos.map((p, i) => {
+              const ratio = p.width && p.height ? p.width / p.height : 4 / 3;
+              return (
+                <figure
+                  key={p.id}
+                  className="group relative h-full shrink-0 overflow-hidden rounded-3xl bg-brand-ink/5 shadow-[0_30px_60px_-25px_rgba(43,43,43,0.45)] ring-1 ring-brand-maroon/10 transition-transform duration-500 ease-out hover:-translate-y-2"
+                  style={{ aspectRatio: ratio }}
+                >
+                  <Image
+                    src={p.src}
+                    alt={p.alt}
+                    fill
+                    // The track is roughly 70vh tall; width follows the photo's shape.
+                    sizes={`${Math.round(70 * ratio)}vh`}
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-ink/70 via-brand-ink/20 to-transparent px-5 pb-4 pt-12 text-xs font-medium uppercase tracking-wider text-brand-cream opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                    {String(i + 1).padStart(2, "0")}
+                    {p.alt && ` · ${p.alt}`}
+                  </figcaption>
+                </figure>
+              );
+            })}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex h-full shrink-0 flex-col items-center justify-center gap-4 rounded-3xl bg-brand-maroon px-8 text-center text-brand-cream shadow-[0_30px_60px_-25px_rgba(43,43,43,0.45)] transition-transform duration-500 ease-out hover:-translate-y-2"
+              style={{ aspectRatio: "3 / 4" }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+                className="h-12 w-12 text-brand-gold transition-transform duration-500 group-hover:scale-110"
               >
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  fill
-                  sizes="60vh"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-ink/70 via-brand-ink/20 to-transparent px-5 pb-4 pt-12 text-xs font-medium uppercase tracking-wider text-brand-cream opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                  {String(i + 1).padStart(2, "0")} · {p.alt}
-                </figcaption>
-              </figure>
-            ))}
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+              <span className="font-display text-2xl leading-tight sm:text-3xl">{t("instagram")}</span>
+              <span className="text-sm text-brand-cream/70">@the_hot_sausage_company</span>
+            </a>
           </div>
         </div>
 

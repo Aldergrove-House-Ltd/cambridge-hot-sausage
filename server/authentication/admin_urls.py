@@ -7,6 +7,7 @@ from events.views import AdminBookingViewSet, AdminBlockedDateViewSet, AdminEven
 from events.views.refund_booking import RefundBookingView, BookingReceiptView
 from contact.views import AdminContactMessageViewSet
 from newsletter.views import AdminSubscriberViewSet
+from gallery.views import AdminGalleryPhotoViewSet
 
 router = DefaultRouter(trailing_slash=False)
 router.register("products", AdminProductViewSet, basename="admin-product")
@@ -20,6 +21,7 @@ router.register("blocked-dates", AdminBlockedDateViewSet, basename="admin-blocke
 router.register("time-slots", AdminTimeSlotViewSet, basename="admin-time-slot")
 router.register("messages", AdminContactMessageViewSet, basename="admin-message")
 router.register("subscribers", AdminSubscriberViewSet, basename="admin-subscriber")
+router.register("gallery", AdminGalleryPhotoViewSet, basename="admin-gallery")
 
 urlpatterns = [
     path("", include(router.urls)),

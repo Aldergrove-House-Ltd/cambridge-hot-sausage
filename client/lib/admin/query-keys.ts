@@ -13,4 +13,5 @@ export const adminKeys = {
   messages: (params?: Record<string, string>) => ["admin", "messages", params] as const,
   message: (id: number) => ["admin", "message", id] as const,
   subscribers: (params?: Record<string, string>) => ["admin", "subscribers", params] as const,
+  gallery: () => ["admin", "gallery"] as const,
 };

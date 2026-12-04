@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "events.apps.EventsConfig",
     "authentication.apps.AuthenticationConfig",
     "reviews.apps.ReviewsConfig",
+    "gallery.apps.GalleryConfig",
 ]
 
 # ── Middleware ───────────────────────────────────────────────────

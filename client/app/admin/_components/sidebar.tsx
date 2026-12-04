@@ -9,6 +9,7 @@ import {
   Calendar,
   CalendarOff,
   FolderTree,
+  Images,
   Mail,
   MessageSquare,
   Settings,
@@ -46,6 +47,10 @@ const NAV_SECTIONS = [
       { href: "/admin/messages", icon: MessageSquare, label: "Messages" },
       { href: "/admin/newsletter", icon: Mail, label: "Newsletter" },
     ],
+  },
+  {
+    label: "Website",
+    items: [{ href: "/admin/gallery", icon: Images, label: "Homepage photos" }],
   },
 ];
 

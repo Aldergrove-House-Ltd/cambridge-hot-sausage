@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
+import { getGalleryPhotos } from "@/lib/gallery/server";
 import { pageMetadata, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
 import { HeroIntro } from "./_components/hero-intro";
 import { Certifications } from "./_components/certifications";
 import { Moments } from "./_components/moments";
 import { EventBookingCta } from "./_components/event-booking-cta";
 import { LocateUs } from "./_components/locate-us";
+
+// Picks up changes to the homepage photos within a minute or so.
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -32,6 +36,7 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const photos = await getGalleryPhotos();
 
   return (
     <main className="relative">
@@ -40,7 +45,7 @@ export default async function Home({
       </section>
       <Certifications />
       <EventBookingCta />
-      <Moments />
+      {photos.length > 0 && <Moments photos={photos} />}
       <LocateUs />
     </main>
   );
