@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, Lock, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useCart } from "@/lib/cart/context";
+import { useCheckout } from "@/lib/cart/use-checkout";
 
 export function CartDrawer() {
   const t = useTranslations("cart.page");
@@ -13,6 +14,7 @@ export function CartDrawer() {
     items, totalItems, subtotal, drawerOpen,
     closeDrawer, removeItem, updateQuantity,
   } = useCart();
+  const { startCheckout, pending, error } = useCheckout();
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -152,6 +154,7 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
+                      aria-label={t("decrease")}
                       className="inline-flex h-5 w-5 items-center justify-center rounded-full text-brand-ink/40 hover:bg-brand-maroon/10 hover:text-brand-maroon"
                     >
                       <Minus size={9} />
@@ -160,6 +163,7 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
+                      aria-label={t("increase")}
                       className="inline-flex h-5 w-5 items-center justify-center rounded-full text-brand-ink/40 hover:bg-brand-maroon/10 hover:text-brand-maroon"
                     >
                       <Plus size={9} />
@@ -205,26 +209,22 @@ export function CartDrawer() {
                 {/* Checkout */}
                 <button
                   type="button"
-                  onClick={async () => {
-                    const res = await fetch("/api/v1/orders/checkout", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        items: items.map((i) => ({
-                          variant_id: i.variantId,
-                          quantity: i.quantity,
-                        })),
-                      }),
-                    });
-                    const data = await res.json();
-                    if (data.url) window.location.href = data.url;
-                  }}
-                  className="group flex items-center justify-center gap-1.5 rounded-full bg-brand-maroon px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-brand-cream shadow-[0_8px_20px_-8px_rgba(90,31,31,0.5)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_12px_28px_-8px_rgba(90,31,31,0.65)]"
+                  onClick={startCheckout}
+                  disabled={pending}
+                  aria-busy={pending}
+                  data-testid="drawer-checkout"
+                  className="group flex items-center justify-center gap-1.5 rounded-full bg-brand-maroon px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-brand-cream shadow-[0_8px_20px_-8px_rgba(90,31,31,0.5)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_12px_28px_-8px_rgba(90,31,31,0.65)] disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100"
                 >
-                  {t("checkout")}
+                  {pending ? t("redirecting") : t("checkout")}
                   <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5" />
                 </button>
               </div>
+
+              {error && (
+                <p role="alert" className="mt-2.5 text-center text-xs font-medium text-red-700">
+                  {error}
+                </p>
+              )}
 
               <p className="mt-2.5 flex items-center justify-center gap-1 text-[9px] text-brand-ink/20">
                 <Lock size={8} />

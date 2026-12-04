@@ -1,6 +1,6 @@
 import calendar as cal
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
 
 from django.core.cache import cache
 from rest_framework.permissions import AllowAny
@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from events.models import BlockedDate, EventBooking, TimeSlot
+from events.services.holds import booking_today, first_bookable_date, last_bookable_date
 
 # Throttle hold-cleanup to at most once per minute across the cluster.
 CLEANUP_LOCK_KEY = "events:cleanup_holds_lock"
@@ -25,10 +26,13 @@ class CalendarView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
+        today = booking_today()
         try:
-            year = int(request.query_params.get("year", date.today().year))
-            month = int(request.query_params.get("month", date.today().month))
+            year = int(request.query_params.get("year", today.year))
+            month = int(request.query_params.get("month", today.month))
         except (ValueError, TypeError):
+            return Response({"error": "Invalid year/month"}, status=400)
+        if not (1 <= month <= 12 and today.year - 1 <= year <= today.year + 3):
             return Response({"error": "Invalid year/month"}, status=400)
 
         # Only one request per minute (cluster-wide) triggers the cleanup —
@@ -39,7 +43,8 @@ class CalendarView(APIView):
         _, num_days = cal.monthrange(year, month)
         month_start = date(year, month, 1)
         month_end = date(year, month, num_days)
-        today = date.today()
+        first_bookable = first_bookable_date()
+        last_bookable = last_bookable_date()
 
         # Load all active time slots with their day rules
         slot_objects = list(
@@ -67,11 +72,11 @@ class CalendarView(APIView):
         for day_num in range(1, num_days + 1):
             d = date(year, month, day_num)
 
-            if d < today + timedelta(days=3):
+            if d < first_bookable:
                 days.append({"date": d.isoformat(), "status": "past", "slots": []})
                 continue
 
-            if d in blocked:
+            if d in blocked or d > last_bookable:
                 days.append({"date": d.isoformat(), "status": "blocked", "slots": []})
                 continue
 

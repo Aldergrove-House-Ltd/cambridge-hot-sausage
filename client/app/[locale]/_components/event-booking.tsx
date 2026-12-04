@@ -1,10 +1,19 @@
 "use client";
 
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { Calendar, MapPin, Users, Send } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Calendar, Info, MapPin, Users, Send } from "lucide-react";
+import { forgetHold, rememberHold, takeStoredHold } from "@/lib/events/hold-storage";
+import { dropQueryParams } from "@/lib/navigation/drop-query-params";
 import { EventCalendar } from "./event-calendar";
 import { EventLocationPicker } from "./event-location-picker";
+
+function releaseHold(token: string) {
+  return fetch(`/api/v1/events/release?hold_token=${encodeURIComponent(token)}`, {
+    method: "DELETE",
+    keepalive: true,
+  }).catch(() => {});
+}
 
 interface PriceResult {
   distance_miles: number;
@@ -17,6 +26,7 @@ interface PriceResult {
 
 export function EventBooking() {
   const t = useTranslations("events");
+  const locale = useLocale();
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
@@ -27,15 +37,56 @@ export function EventBooking() {
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [priceResult, setPriceResult] = useState<PriceResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [cancelled, setCancelled] = useState(false);
+  const [calendarKey, setCalendarKey] = useState(0);
+  const submittingRef = useRef(false);
 
   const locationRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
+  // A fresh page gives back any hold this tab still has: one named by
+  // Stripe's "back" link (?booking=cancelled&hold_token=…), or one left by a
+  // reload / a return from Stripe that didn't restore the old page. Read from
+  // window.location (not useSearchParams) so the page still renders on the
+  // server.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cancelledReturn = params.get("booking") === "cancelled";
+    const tokens = new Set<string>();
+    const stored = takeStoredHold();
+    if (stored) tokens.add(stored);
+    if (cancelledReturn) {
+      const fromUrl = params.get("hold_token");
+      if (fromUrl) tokens.add(fromUrl);
+      dropQueryParams("booking", "hold_token");
+    }
+    if (!tokens.size && !cancelledReturn) return;
+    Promise.all([...tokens].map(releaseHold)).finally(() => {
+      if (cancelledReturn) setCancelled(true);
+      setCalendarKey((k) => k + 1);
+    });
+  }, []);
+
+  // Back/forward cache restores the page as it was (button "Processing…").
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        submittingRef.current = false;
+        setSubmitting(false);
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   // Hold a slot when selected
   const handleSlotSelect = useCallback(async (date: string, slotId: number, slotLabel: string) => {
     if (holdToken) {
-      fetch(`/api/v1/events/release?hold_token=${holdToken}`, { method: "DELETE" });
+      releaseHold(holdToken);
     }
+    setCancelled(false);
+    setSubmitError("");
 
     setSelectedDate(date);
     setSelectedSlotId(slotId);
@@ -51,30 +102,39 @@ export function EventBooking() {
       const data = await res.json();
 
       if (!res.ok) {
-        setHoldError(data.error || "Failed to hold slot");
+        setHoldError(
+          res.status === 409 ? t("calendar.slotTaken") : res.status === 429 ? t("calendar.tooManyHolds") : data.error || t("calendar.holdFailed"),
+        );
         setSelectedDate(null);
         setSelectedSlotId(null);
+        setHoldToken(null);
+        setHoldExpiry(null);
+        setCalendarKey((k) => k + 1);
         return;
       }
 
       // hold_token is now server-generated to prevent inventory-locking abuse.
       setHoldToken(data.hold_token);
       setHoldExpiry(data.expires_at);
+      rememberHold(data.hold_token);
 
       setTimeout(() => {
         locationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 300);
     } catch {
-      setHoldError("Failed to hold slot");
+      setHoldError(t("calendar.holdFailed"));
       setSelectedDate(null);
       setSelectedSlotId(null);
     }
-  }, [holdToken]);
+  }, [holdToken, t]);
 
+  // Leaving the page inside the app (not the redirect to Stripe, which
+  // unloads the page without unmounting) releases the hold.
   useEffect(() => {
     return () => {
       if (holdToken) {
-        fetch(`/api/v1/events/release?hold_token=${holdToken}`, { method: "DELETE" });
+        releaseHold(holdToken);
+        forgetHold(holdToken);
       }
     };
   }, [holdToken]);
@@ -89,9 +149,12 @@ export function EventBooking() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!holdToken || !location || !priceResult) return;
+    // One request at a time: a double click must not open two payments.
+    if (!holdToken || !location || !priceResult || submittingRef.current) return;
 
+    submittingRef.current = true;
     setSubmitting(true);
+    setSubmitError("");
     const form = new FormData(e.currentTarget);
 
     try {
@@ -107,13 +170,32 @@ export function EventBooking() {
           customer_name: form.get("customer_name"),
           customer_email: form.get("customer_email"),
           customer_phone: form.get("customer_phone") || "",
+          locale,
         }),
       });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) {
+        window.location.assign(data.url);
+        return; // stay disabled while the browser leaves for Stripe
+      }
+      if (res.status === 409) {
+        // The hold is gone (expired, date blocked, already paid): start over.
+        forgetHold(holdToken);
+        setHoldToken(null);
+        setHoldExpiry(null);
+        setSelectedDate(null);
+        setSelectedSlotId(null);
+        setPriceResult(null);
+        setCalendarKey((k) => k + 1);
+        setHoldError(data.error || t("form.error"));
+      } else {
+        setSubmitError(res.status === 429 ? t("form.tooManyAttempts") : data.error || t("form.error"));
+      }
     } catch {
-      setSubmitting(false);
+      setSubmitError(t("form.error"));
     }
+    submittingRef.current = false;
+    setSubmitting(false);
   }
 
   return (
@@ -145,16 +227,39 @@ export function EventBooking() {
             </div>
           </div>
 
+          {cancelled && (
+            <p
+              role="status"
+              data-testid="booking-cancelled"
+              className="mb-6 flex items-center justify-center gap-2 rounded-2xl border border-brand-maroon/10 bg-white/70 px-5 py-3 text-sm text-brand-ink/70"
+            >
+              <Info size={16} className="shrink-0 text-brand-maroon/60" />
+              {t("calendar.cancelled")}
+            </p>
+          )}
+
           <EventCalendar
+            key={calendarKey}
             onSlotSelect={handleSlotSelect}
             selectedDate={selectedDate}
             selectedSlotId={selectedSlotId}
           />
 
-          {holdError && <p className="mt-4 text-center text-sm text-red-600">{holdError}</p>}
-          {holdExpiry && selectedDate && selectedSlotLabel && (
-            <p className="mt-4 text-center text-xs text-brand-sage">
-              {selectedSlotLabel} on {selectedDate} held until {new Date(holdExpiry).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          {holdError && (
+            <p role="alert" data-testid="hold-error" className="mt-4 text-center text-sm text-red-600">
+              {holdError}
+            </p>
+          )}
+          {holdToken && holdExpiry && selectedDate && selectedSlotLabel && (
+            <p className="mt-4 text-center text-xs text-brand-sage" data-testid="hold-summary">
+              {t("calendar.holdSummary", {
+                slot: selectedSlotLabel,
+                date: (() => {
+                  const [y, m, d] = selectedDate.split("-").map(Number);
+                  return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+                })(),
+                time: new Date(holdExpiry).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+              })}
             </p>
           )}
         </div>
@@ -231,7 +336,13 @@ export function EventBooking() {
                 </div>
               </div>
 
-              <button type="submit" disabled={submitting} className="group flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-maroon px-8 py-4 text-sm font-semibold uppercase tracking-wider text-brand-cream shadow-[0_15px_35px_-12px_rgba(90,31,31,0.5)] transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-[0_20px_45px_-12px_rgba(90,31,31,0.65)] active:scale-100 disabled:opacity-50 sm:text-base">
+              {submitError && (
+                <p role="alert" data-testid="booking-error" className="text-center text-sm font-medium text-red-700">
+                  {submitError}
+                </p>
+              )}
+
+              <button type="submit" disabled={submitting} aria-busy={submitting} className="group flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-maroon px-8 py-4 text-sm font-semibold uppercase tracking-wider text-brand-cream shadow-[0_15px_35px_-12px_rgba(90,31,31,0.5)] transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-[0_20px_45px_-12px_rgba(90,31,31,0.65)] active:scale-100 disabled:opacity-50 sm:text-base">
                 <Send size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 {submitting ? t("form.submitting") : t("form.submit")}
               </button>

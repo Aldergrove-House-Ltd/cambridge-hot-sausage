@@ -14,7 +14,15 @@
     "shipping": "送料はお会計時に計算されます",
     "checkout": "お会計へ進む",
     "secureBadge": "Stripe による安全なお支払い",
-    "viewCart": "カートを見る"
+    "viewCart": "カートを見る",
+    "redirecting": "安全な決済ページへ移動しています…",
+    "checkoutError": "決済を開始できませんでした。もう一度お試しください。",
+    "tooManyAttempts": "決済の試行回数が多すぎます。1分ほど待ってから再度お試しください。",
+    "onlyLeft": "{name} は残り {count} 点です。カートを更新しました。",
+    "outOfStock": "{name} はただいま売り切れました。カートから削除しました。",
+    "cancelled": "決済をキャンセルしました。カートの内容はそのままです。",
+    "decrease": "数量を減らす",
+    "increase": "数量を増やす"
   },
   "success": {
     "eyebrow": "注文確定",
@@ -23,6 +31,16 @@
     "total": "合計",
     "orderNumber": "注文番号",
     "viewReceipt": "領収書を見る",
-    "backToShop": "ショップに戻る"
+    "backToShop": "ショップに戻る",
+    "notPaidTitle": "お支払いが完了していません",
+    "notPaidBody": "このご注文のお支払いを確認できていないため、請求は発生していません。カートは保存されたままです。",
+    "returnToCart": "カートに戻る",
+    "otherBrowserTitle": "ここでは注文の詳細を表示できません",
+    "otherBrowserBody": "プライバシー保護のため、注文の詳細はご注文に使用したブラウザでのみ表示されます。",
+    "notFoundTitle": "注文が見つかりません",
+    "notFoundBody": "この決済が見つかりませんでした。リンクが不完全か、期限切れの可能性があります。",
+    "errorTitle": "ご注文を読み込めませんでした",
+    "errorBody": "お支払いの確認中に問題が発生しました。請求済みの場合でもご注文は確保されています。しばらくしてから再度お試しください。",
+    "retry": "再試行"
   }
 }

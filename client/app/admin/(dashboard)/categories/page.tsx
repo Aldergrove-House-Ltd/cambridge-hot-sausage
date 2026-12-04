@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ChevronRight, ChevronDown, Edit2, Plus, Trash2, X } from "lucide-react";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 
 interface Category {
@@ -41,7 +41,7 @@ export default function CategoriesPage() {
       setShowCreate(false);
       setCreateParentId(null);
     },
-    onError: () => toast.error("Failed to create category"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to create category")),
   });
 
   const updateMutation = useMutation({
@@ -51,7 +51,7 @@ export default function CategoriesPage() {
       toast.success("Category updated");
       setEditingId(null);
     },
-    onError: () => toast.error("Failed to update category"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to update category")),
   });
 
   const deleteMutation = useMutation({
@@ -60,7 +60,7 @@ export default function CategoriesPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
       toast.success("Category deleted");
     },
-    onError: () => toast.error("Failed to delete category"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to delete category")),
   });
 
   function handleCreate(e: FormEvent<HTMLFormElement>) {
@@ -108,7 +108,7 @@ export default function CategoriesPage() {
             <span className="text-sm font-semibold text-gray-700">
               New {createParentId ? "subcategory" : "category"}
             </span>
-            <button type="button" onClick={() => setShowCreate(false)} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
+            <button type="button" onClick={() => setShowCreate(false)} aria-label="Close" className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
           </div>
           <div className="flex gap-3">
             <input name="name" required placeholder="Name" className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#5A1F1F] focus:outline-none" />
@@ -172,7 +172,13 @@ function CategoryNode({
       <div className="group flex items-center gap-2 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm transition-colors hover:bg-gray-50/50">
         {/* Expand toggle */}
         {hasChildren ? (
-          <button type="button" onClick={() => setExpanded(!expanded)} className="text-gray-400 hover:text-gray-600">
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded}
+            aria-label={`${expanded ? "Collapse" : "Expand"} ${cat.name}`}
+            className="text-gray-400 hover:text-gray-600"
+          >
             {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           </button>
         ) : (
@@ -195,10 +201,10 @@ function CategoryNode({
             </span>
             <span className="text-xs text-gray-400">{cat.slug}</span>
             <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">{cat.product_count} products</span>
-            <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-              <button type="button" onClick={() => onAddChild(cat.id)} title="Add subcategory" className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><Plus size={13} /></button>
-              <button type="button" onClick={() => setEditingId(cat.id)} title="Edit" className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><Edit2 size={13} /></button>
-              <button type="button" onClick={() => onDelete(cat.id)} title="Delete" className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-500"><Trash2 size={13} /></button>
+            <div className="flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+              <button type="button" onClick={() => onAddChild(cat.id)} title="Add subcategory" aria-label={`Add subcategory to ${cat.name}`} className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><Plus size={13} /></button>
+              <button type="button" onClick={() => setEditingId(cat.id)} title="Edit" aria-label={`Edit ${cat.name}`} className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><Edit2 size={13} /></button>
+              <button type="button" onClick={() => onDelete(cat.id)} title="Delete" aria-label={`Delete ${cat.name}`} className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-500"><Trash2 size={13} /></button>
             </div>
           </>
         )}

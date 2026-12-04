@@ -24,7 +24,10 @@
     "description": "Histoires en coulisses, nouvelles saveurs et dates d'événements — directement dans votre boîte mail.",
     "placeholder": "vous@exemple.com",
     "submit": "S'abonner",
-    "success": "Bienvenue à bord. Vérifiez votre boîte mail pour confirmer."
+    "success": "Bienvenue à bord. Vérifiez votre boîte mail pour confirmer.",
+    "error": "Inscription impossible pour le moment. Veuillez réessayer.",
+    "invalid": "Veuillez saisir une adresse e-mail valide.",
+    "tooMany": "Trop de tentatives. Réessayez plus tard."
   },
   "social": {
     "follow": "Suivez-nous"

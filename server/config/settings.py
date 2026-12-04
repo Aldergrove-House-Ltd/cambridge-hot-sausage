@@ -107,6 +107,17 @@ else:
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": _sqlite_path if _sqlite_path else BASE_DIR / "db.sqlite3",
+            "OPTIONS": {
+                # gunicorn runs several workers against one SQLite file, and
+                # SQLite ignores SELECT ... FOR UPDATE. BEGIN IMMEDIATE takes
+                # the write lock when a transaction starts, so stock and slot
+                # checks inside transaction.atomic() cannot interleave.
+                "transaction_mode": "IMMEDIATE",
+                # Wait for the lock instead of failing with "database is locked".
+                "timeout": 20,
+                # WAL lets readers carry on while a writer holds the lock.
+                "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+            },
         }
     }
 
@@ -155,10 +166,10 @@ USE_TZ = True
 # ── Static & Media ──────────────────────────────────────────────
 
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = config("STATIC_ROOT", default=str(BASE_DIR / "staticfiles"))
 
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = config("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 
 # ── Storages ────────────────────────────────────────────────────
 # Static: whitenoise with compressed manifest storage (prod-safe, cache-busting).
@@ -219,15 +230,36 @@ REST_FRAMEWORK = {
         "rest_framework.renderers.JSONRenderer",
     ]
     + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),
+    # The anon throttle exempts server-side rendering requests that carry
+    # INTERNAL_API_TOKEN (see config/throttling.py): every SSR fetch comes
+    # from the one Next.js server address and would otherwise share a
+    # single anonymous bucket for all visitors.
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        "config.throttling.AnonThrottle",
+        "config.throttling.UserThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "60/minute",
-        "user": "120/minute",
-        "google_reviews": "30/minute",
+        "anon": config("THROTTLE_ANON", default="60/minute"),
+        "user": config("THROTTLE_USER", default="120/minute"),
+        "google_reviews": config("THROTTLE_GOOGLE_REVIEWS", default="30/minute"),
+        # Public write endpoints.
+        "contact": config("THROTTLE_CONTACT", default="10/hour"),
+        "newsletter": config("THROTTLE_NEWSLETTER", default="20/hour"),
+        "product_review": config("THROTTLE_PRODUCT_REVIEW", default="10/hour"),
+        "checkout": config("THROTTLE_CHECKOUT", default="30/hour"),
+        "events_hold": config("THROTTLE_EVENTS_HOLD", default="5/minute"),
+        "events_book": config("THROTTLE_EVENTS_BOOK", default="20/hour"),
+        "events_price": config("THROTTLE_EVENTS_PRICE", default="30/minute"),
+        # Staff login, per client address and per username.
+        "login": config("THROTTLE_LOGIN", default="5/minute"),
+        "login_username": config("THROTTLE_LOGIN_USERNAME", default="10/minute"),
     },
+    # Client address used by every throttle. DRF reads the last
+    # NUM_PROXIES entries of X-Forwarded-For; when it is unset it keys on
+    # the whole header, which a client can change on every request to get
+    # a fresh bucket. Set TRUSTED_PROXY_COUNT to the number of proxies that
+    # append to X-Forwarded-For in front of Django (1 for one edge proxy).
+    "NUM_PROXIES": config("TRUSTED_PROXY_COUNT", default=1, cast=int),
     # Public endpoints are the default and never need DRF to touch the
     # Django session. Admin viewsets opt into SessionAuthentication
     # explicitly, which also opts them into DRF's CSRF enforcement.
@@ -250,9 +282,20 @@ STRIPE_SECRET_KEY = config("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000")
 
+# Shared secret the Next.js server sends as X-Internal-Token on its
+# server-side GET requests, so page renders are not rate-limited as one
+# anonymous client. Leave empty to disable the exemption.
+INTERNAL_API_TOKEN = config("INTERNAL_API_TOKEN", default="")
+
+# ── Geocoding (event bookings) ─────────────────────────────────
+
+NOMINATIM_URL = config("NOMINATIM_URL", default="https://nominatim.openstreetmap.org/reverse")
+
 # ── Google reviews (Places API) ─────────────────────────────────
 
 GOOGLE_PLACES_API_KEY = config("GOOGLE_PLACES_API_KEY", default="")
+# Base URL of Place Details (New); only changed to point tests at a stub.
+GOOGLE_PLACES_DETAILS_URL = config("GOOGLE_PLACES_DETAILS_URL", default="https://places.googleapis.com/v1/places")
 # The Fitzroy Street barrow's Google listing. Place IDs may be stored
 # indefinitely under Google's terms (review content may not — see reviews/google.py).
 # (`or` also covers the variable being set but empty, e.g. by docker compose.)

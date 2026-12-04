@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, ChevronDown, ChevronRight, Search, Star, X } from "lucide-react";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 import { ADMIN_PAGE_SIZE, Pagination } from "../../_components/pagination";
 
@@ -52,7 +52,7 @@ export default function ReviewsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
       toast.success("Review approved");
     },
-    onError: () => toast.error("Failed to approve review"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to approve review")),
   });
 
   const rejectMutation = useMutation({
@@ -61,7 +61,7 @@ export default function ReviewsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
       toast.success("Review rejected");
     },
-    onError: () => toast.error("Failed to reject review"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to reject review")),
   });
 
   const deleteMutation = useMutation({
@@ -70,7 +70,7 @@ export default function ReviewsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
       toast.success("Review deleted");
     },
-    onError: () => toast.error("Failed to delete review"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to delete review")),
   });
 
   return (
@@ -96,7 +96,8 @@ export default function ReviewsPage() {
         <div className="relative ml-auto">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search reviews"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search reviews..."

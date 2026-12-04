@@ -19,6 +19,7 @@ database (the database only holds the monthly call count).
 
 import logging
 import time
+from urllib.parse import quote
 
 import requests
 from django.conf import settings
@@ -31,7 +32,6 @@ from .models import GooglePlacesUsage
 
 logger = logging.getLogger(__name__)
 
-PLACE_DETAILS_URL = "https://places.googleapis.com/v1/places/{place_id}"
 FIELD_MASK = "rating,userRatingCount,googleMapsUri,reviews"
 MIN_RATING = 4
 REQUEST_TIMEOUT_SECONDS = 8
@@ -117,7 +117,7 @@ def _fetch(place_id: str) -> dict | None:
     _record_call()
     try:
         response = requests.get(
-            PLACE_DETAILS_URL.format(place_id=place_id),
+            f"{settings.GOOGLE_PLACES_DETAILS_URL.rstrip('/')}/{quote(place_id, safe='')}",
             params={"languageCode": "en"},
             # The key goes in a header, so it never appears in URLs or logs.
             headers={"X-Goog-Api-Key": api_key, "X-Goog-FieldMask": FIELD_MASK},

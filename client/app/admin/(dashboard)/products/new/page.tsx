@@ -6,7 +6,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 import { RichTextEditor } from "../../../_components/rich-text-editor";
 
@@ -39,7 +39,7 @@ export default function NewProductPage() {
       toast.success("Product created");
       router.push(`/admin/products/${result.id}`);
     },
-    onError: () => toast.error("Failed to create product. Check your inputs."),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to create product. Check your inputs.")),
   });
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {

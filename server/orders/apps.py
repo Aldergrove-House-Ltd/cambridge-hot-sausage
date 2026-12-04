@@ -5,3 +5,8 @@ class OrdersConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "orders"
     verbose_name = "Orders"
+
+    def ready(self):
+        from orders.services.stripe_utils import configure_http_client
+
+        configure_http_client()

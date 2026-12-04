@@ -14,7 +14,15 @@
     "shipping": "运费将在结账时计算",
     "checkout": "前往结账",
     "secureBadge": "通过 Stripe 安全支付",
-    "viewCart": "查看购物车"
+    "viewCart": "查看购物车",
+    "redirecting": "正在前往安全结账页面…",
+    "checkoutError": "无法开始结账，请重试。",
+    "tooManyAttempts": "结账尝试次数过多，请稍等一分钟后再试。",
+    "onlyLeft": "{name} 仅剩 {count} 件——我们已更新您的购物车。",
+    "outOfStock": "{name} 刚刚售罄——我们已将其从购物车中移除。",
+    "cancelled": "已取消结账。您的购物车保持不变。",
+    "decrease": "减少数量",
+    "increase": "增加数量"
   },
   "success": {
     "eyebrow": "订单已确认",
@@ -23,6 +31,16 @@
     "total": "总计",
     "orderNumber": "订单号",
     "viewReceipt": "查看收据",
-    "backToShop": "返回商店"
+    "backToShop": "返回商店",
+    "notPaidTitle": "付款未完成",
+    "notPaidBody": "我们尚未收到此订单的付款，因此没有产生任何扣款。您的购物车仍已保存。",
+    "returnToCart": "返回购物车",
+    "otherBrowserTitle": "此处无法显示订单详情",
+    "otherBrowserBody": "为保护您的隐私，订单详情仅在下单时使用的浏览器中显示。",
+    "notFoundTitle": "未找到订单",
+    "notFoundBody": "找不到此次结账。链接可能不完整或已过期。",
+    "errorTitle": "无法加载您的订单",
+    "errorBody": "核对付款时出现问题。如果已扣款，您的订单是安全的——请稍后重试。",
+    "retry": "重试"
   }
 }

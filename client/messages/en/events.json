@@ -14,7 +14,15 @@
     "blocked": "Unavailable",
     "past": "Past",
     "holdActive": "Date held until {time}",
-    "holdExpired": "Hold expired — please select again"
+    "holdExpired": "Hold expired — please select again",
+    "slotTaken": "Sorry, someone has just taken that slot. Please pick another.",
+    "tooManyHolds": "Too many attempts. Please wait a minute and try again.",
+    "holdFailed": "We couldn't hold that date. Please try again.",
+    "cancelled": "Payment cancelled — your date has been released. Pick a date to start again.",
+    "holdSummary": "{slot} on {date} is held for you until {time}.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "differentHours": "Need different hours? <link>Get in touch</link>."
   },
   "location": {
     "title": "Where's your event?",
@@ -43,7 +51,9 @@
     "email": "Your email",
     "phone": "Phone number (optional)",
     "submit": "Proceed to payment",
-    "submitting": "Processing..."
+    "submitting": "Processing...",
+    "error": "We couldn't start your booking. Please try again.",
+    "tooManyAttempts": "Too many attempts. Please wait a minute and try again."
   },
   "success": {
     "eyebrow": "Booking confirmed",
@@ -53,6 +63,19 @@
     "location": "Location",
     "guests": "Guests",
     "total": "Total paid",
-    "backToHome": "Back to home"
+    "backToHome": "Back to home",
+    "backToEvents": "Back to events",
+    "refundedTitle": "Payment refunded",
+    "refundedBody": "Your payment arrived after this date was released, so we couldn't confirm the booking. The full amount has been refunded to your card.",
+    "notPaidTitle": "Payment not completed",
+    "notPaidBody": "We haven't received payment for this booking, so nothing has been charged.",
+    "otherBrowserTitle": "Booking details unavailable here",
+    "otherBrowserBody": "For your privacy, booking details are only shown in the browser that made the booking.",
+    "notFoundTitle": "Booking not found",
+    "notFoundBody": "We couldn't find this checkout. The link may be incomplete or out of date.",
+    "errorTitle": "We couldn't load your booking",
+    "errorBody": "Something went wrong while checking your payment. If you were charged, your booking is safe — please try again in a moment.",
+    "retry": "Try again",
+    "viewReceipt": "View receipt"
   }
 }

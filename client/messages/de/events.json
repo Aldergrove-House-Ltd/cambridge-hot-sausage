@@ -14,7 +14,15 @@
     "blocked": "Nicht verfügbar",
     "past": "Vergangen",
     "holdActive": "Datum reserviert bis {time}",
-    "holdExpired": "Reservierung abgelaufen — bitte erneut auswählen"
+    "holdExpired": "Reservierung abgelaufen — bitte erneut auswählen",
+    "slotTaken": "Dieser Zeitraum wurde gerade vergeben. Bitte wählen Sie einen anderen.",
+    "tooManyHolds": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es dann erneut.",
+    "holdFailed": "Das Datum konnte nicht reserviert werden. Bitte versuchen Sie es erneut.",
+    "cancelled": "Zahlung abgebrochen — Ihr Datum wurde freigegeben. Wählen Sie ein Datum, um neu zu beginnen.",
+    "holdSummary": "{slot} am {date} ist bis {time} für Sie reserviert.",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "differentHours": "Andere Zeiten gewünscht? <link>Kontaktieren Sie uns</link>."
   },
   "location": {
     "title": "Wo findet Ihre Veranstaltung statt?",
@@ -43,7 +51,9 @@
     "email": "Ihre E-Mail",
     "phone": "Telefonnummer (optional)",
     "submit": "Weiter zur Zahlung",
-    "submitting": "Verarbeitung..."
+    "submitting": "Verarbeitung...",
+    "error": "Ihre Buchung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+    "tooManyAttempts": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es dann erneut."
   },
   "success": {
     "eyebrow": "Buchung bestätigt",
@@ -53,6 +63,19 @@
     "location": "Veranstaltungsort",
     "guests": "Gäste",
     "total": "Gesamtbetrag",
-    "backToHome": "Zurück zur Startseite"
+    "backToHome": "Zurück zur Startseite",
+    "backToEvents": "Zurück zu Events",
+    "refundedTitle": "Zahlung erstattet",
+    "refundedBody": "Ihre Zahlung ging ein, nachdem dieses Datum freigegeben wurde, daher konnten wir die Buchung nicht bestätigen. Der volle Betrag wurde auf Ihre Karte erstattet.",
+    "notPaidTitle": "Zahlung nicht abgeschlossen",
+    "notPaidBody": "Für diese Buchung ist keine Zahlung eingegangen, es wurde also nichts abgebucht.",
+    "otherBrowserTitle": "Buchungsdetails hier nicht verfügbar",
+    "otherBrowserBody": "Zum Schutz Ihrer Privatsphäre werden Buchungsdetails nur in dem Browser angezeigt, mit dem gebucht wurde.",
+    "notFoundTitle": "Buchung nicht gefunden",
+    "notFoundBody": "Dieser Bezahlvorgang wurde nicht gefunden. Der Link ist möglicherweise unvollständig oder veraltet.",
+    "errorTitle": "Ihre Buchung konnte nicht geladen werden",
+    "errorBody": "Beim Prüfen Ihrer Zahlung ist ein Fehler aufgetreten. Falls Ihnen etwas abgebucht wurde, ist Ihre Buchung sicher — bitte versuchen Sie es gleich noch einmal.",
+    "retry": "Erneut versuchen",
+    "viewReceipt": "Beleg anzeigen"
   }
 }

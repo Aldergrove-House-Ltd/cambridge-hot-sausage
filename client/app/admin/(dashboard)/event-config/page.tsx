@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Clock, Plus, Trash2 } from "lucide-react";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 
 interface EventConfig {
@@ -89,7 +89,7 @@ export default function EventConfigPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "event-config"] });
       toast.success("Configuration saved");
     },
-    onError: () => toast.error("Failed to save"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to save")),
   });
 
   const createSlotMutation = useMutation({
@@ -99,7 +99,7 @@ export default function EventConfigPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "time-slots"] });
       toast.success("Time slot created");
     },
-    onError: () => toast.error("Failed to create slot"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to create slot")),
   });
 
   const deleteSlotMutation = useMutation({
@@ -109,7 +109,7 @@ export default function EventConfigPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "time-slots"] });
       toast.success("Time slot deleted");
     },
-    onError: () => toast.error("Failed to delete slot"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to delete slot")),
   });
 
   const toggleSlotMutation = useMutation({
@@ -119,7 +119,7 @@ export default function EventConfigPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "time-slots"] });
       toast.success("Time slot updated");
     },
-    onError: () => toast.error("Failed to update slot"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to update slot")),
   });
 
   function handleChange(key: keyof EventConfig, value: string) {
@@ -222,6 +222,9 @@ export default function EventConfigPage() {
                 </div>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={slot.is_active}
+                  aria-label={`${slot.label} bookable`}
                   onClick={() => toggleSlotMutation.mutate({ id: slot.id, is_active: !slot.is_active })}
                   className={`h-5 w-9 rounded-full transition-colors ${slot.is_active ? "bg-green-500" : "bg-gray-300"}`}
                 >
@@ -230,6 +233,8 @@ export default function EventConfigPage() {
                 <button
                   type="button"
                   onClick={() => { if (confirm("Delete this time slot?")) deleteSlotMutation.mutate(slot.id); }}
+                  aria-label={`Delete ${slot.label}`}
+                  title="Delete time slot"
                   className="text-gray-400 hover:text-red-500"
                 >
                   <Trash2 size={14} />

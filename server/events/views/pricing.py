@@ -2,6 +2,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.throttling import EventsPriceThrottle
 from events.models import EventConfig
 from events.serializers import CalculatePriceSerializer, EventConfigSerializer
 from events.services.geo import distance_from_cambridge, validate_location
@@ -35,8 +36,12 @@ class CalculatePriceView(APIView):
     # same browser do not trigger CSRF on this anonymous flow.
     authentication_classes = []
     permission_classes = [AllowAny]
+    # Each call may reach Nominatim, whose usage policy allows 1 request/s.
+    throttle_classes = [EventsPriceThrottle]
 
     def post(self, request):
+        from events.views.book import event_price
+
         serializer = CalculatePriceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -51,7 +56,8 @@ class CalculatePriceView(APIView):
 
         distance = distance_from_cambridge(lat, lng)
         band_label, surcharge = config.calculate_surcharge(distance)
-        total = float(config.base_price) + surcharge
+        # Same rounding as the amount charged at /book.
+        total = float(event_price(config, distance))
 
         return Response({
             "distance_miles": round(distance, 1),

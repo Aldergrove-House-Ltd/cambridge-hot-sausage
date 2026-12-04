@@ -5,20 +5,11 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Check, Minus, Plus, Star, ShoppingCart } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 
-// Allow GFM task-list checkboxes through the sanitizer. The default schema
-// strips <input>, which turns "- [x] item" into just "item".
-const markdownSanitizeSchema = {
-  ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), "input"],
-  attributes: {
-    ...defaultSchema.attributes,
-    input: ["type", "checked", "disabled"],
-  },
-};
+import { markdownSanitizeSchema } from "@/lib/markdown";
 import { Link } from "@/i18n/navigation";
 import { useCart } from "@/lib/cart/context";
 import type { ProductDetail, ProductVariant } from "@/types/shop";
@@ -235,12 +226,14 @@ export function ShopProductDetail({ product }: ShopProductDetailProps) {
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label={t("detail.decrease")}
                     className="inline-flex h-11 w-11 items-center justify-center rounded-full text-brand-ink/50 transition-colors hover:bg-brand-maroon/10 hover:text-brand-maroon"
                   >
                     <Minus size={16} />
                   </button>
                   <input
                     type="number"
+                    aria-label={t("detail.quantity")}
                     min={1}
                     max={selectedVariant?.stock ?? 999}
                     value={quantity}
@@ -253,6 +246,7 @@ export function ShopProductDetail({ product }: ShopProductDetailProps) {
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.min(q + 1, selectedVariant?.stock ?? 999))}
+                    aria-label={t("detail.increase")}
                     className="inline-flex h-11 w-11 items-center justify-center rounded-full text-brand-ink/50 transition-colors hover:bg-brand-maroon/10 hover:text-brand-maroon"
                   >
                     <Plus size={16} />
@@ -290,7 +284,7 @@ export function ShopProductDetail({ product }: ShopProductDetailProps) {
                   {added ? (
                     <>
                       <Check size={18} strokeWidth={2.5} />
-                      Added!
+                      {t("detail.added")}
                     </>
                   ) : (
                     <>

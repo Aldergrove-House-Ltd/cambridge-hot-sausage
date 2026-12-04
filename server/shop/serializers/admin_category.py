@@ -25,7 +25,19 @@ class AdminCategorySerializer(serializers.ModelSerializer):
 
 
 class AdminCategoryWriteSerializer(serializers.ModelSerializer):
-    slug = serializers.SlugField(required=False, allow_blank=True)
+    slug = serializers.SlugField(required=False, allow_blank=True, max_length=220)
+
+    def validate_slug(self, value):
+        from shop.serializers.admin_product import validate_unique_slug
+
+        return validate_unique_slug(Category, value, self.instance)
+
+    def validate_image(self, value):
+        if not value:
+            return value
+        from shop.images import validate_and_reencode
+
+        return validate_and_reencode(value)
 
     class Meta:
         model = Category

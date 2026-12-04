@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tansta
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 import { ADMIN_PAGE_SIZE, Pagination } from "../../_components/pagination";
 
@@ -51,7 +51,7 @@ export default function ProductsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       toast.success("Product updated");
     },
-    onError: () => toast.error("Failed to update product"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to update product")),
   });
 
   const deleteMutation = useMutation({
@@ -60,7 +60,7 @@ export default function ProductsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       toast.success("Product deleted");
     },
-    onError: () => toast.error("Failed to delete product"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to delete product")),
   });
 
   return (
@@ -81,7 +81,8 @@ export default function ProductsPage() {
       {/* Search input */}
       <div className="mt-4">
         <input
-          type="text"
+          type="search"
+          aria-label="Search products"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           placeholder="Search..."

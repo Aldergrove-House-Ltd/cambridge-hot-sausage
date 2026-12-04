@@ -24,7 +24,10 @@
     "outOfStock": "Agotado",
     "description": "Descripción",
     "inStock": "En stock",
-    "lowStock": "Solo quedan {count}"
+    "lowStock": "Solo quedan {count}",
+    "decrease": "Reducir la cantidad",
+    "increase": "Aumentar la cantidad",
+    "added": "¡Añadido!"
   },
   "reviews": {
     "title": "Reseñas",

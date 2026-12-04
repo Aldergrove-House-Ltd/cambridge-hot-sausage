@@ -5,6 +5,7 @@
 
 import { getFormatter } from "next-intl/server";
 import type { Review, ReviewSummary } from "@/types/review";
+import { internalApiHeaders } from "@/lib/api";
 
 const INTERNAL_API_URL = process.env.INTERNAL_API_URL || "http://localhost:8000";
 
@@ -41,7 +42,7 @@ export async function getGoogleReviews(locale: string): Promise<GoogleReviews> {
   try {
     // One shared, language-independent payload: the backend calls Google at
     // most once per cache period whatever the locale or traffic.
-    const res = await fetch(`${INTERNAL_API_URL}/api/v1/reviews/google/`);
+    const res = await fetch(`${INTERNAL_API_URL}/api/v1/reviews/google/`, { headers: internalApiHeaders() });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as GoogleReviewsResponse;
     const format = await getFormatter({ locale });

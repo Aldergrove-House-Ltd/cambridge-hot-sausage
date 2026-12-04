@@ -1,7 +1,7 @@
 from django.db import models
-from django.utils.text import slugify
 
-from .base import TimeStampedModel
+
+from .base import TimeStampedModel, unique_slug
 from .category import Category
 
 
@@ -38,7 +38,7 @@ class Product(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = unique_slug(Product, self.name, 320, exclude_pk=self.pk, fallback="product")
         super().save(*args, **kwargs)
 
     @property

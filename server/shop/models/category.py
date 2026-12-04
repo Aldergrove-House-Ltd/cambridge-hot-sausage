@@ -1,6 +1,8 @@
 from django.db import models
-from django.utils.text import slugify
+
 from mptt.models import MPTTModel, TreeForeignKey
+
+from .base import unique_slug
 
 
 class Category(MPTTModel):
@@ -34,5 +36,5 @@ class Category(MPTTModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = unique_slug(Category, self.name, 220, exclude_pk=self.pk, fallback="category")
         super().save(*args, **kwargs)

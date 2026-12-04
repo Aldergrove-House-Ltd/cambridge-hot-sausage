@@ -24,7 +24,10 @@
     "description": "Historias del carrito, nuevos sabores y fechas de eventos — directo a tu bandeja de entrada.",
     "placeholder": "tu@ejemplo.com",
     "submit": "Suscribirse",
-    "success": "Bienvenido a bordo. Revisa tu correo para confirmar."
+    "success": "Bienvenido a bordo. Revisa tu correo para confirmar.",
+    "error": "No hemos podido suscribirte ahora mismo. Inténtalo de nuevo.",
+    "invalid": "Introduce una dirección de correo válida.",
+    "tooMany": "Demasiados intentos. Inténtalo más tarde."
   },
   "social": {
     "follow": "Síguenos"

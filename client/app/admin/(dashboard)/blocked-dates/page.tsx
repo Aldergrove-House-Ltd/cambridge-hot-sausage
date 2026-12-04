@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 
 interface BlockedDate {
@@ -12,10 +12,23 @@ interface BlockedDate {
   reason: string;
 }
 
+interface BlockedDateCreated extends BlockedDate {
+  /** Unpaid holds on that day, released (their checkouts closed). */
+  released_holds?: number;
+  /** Paid bookings already on that day: someone has to contact them. */
+  confirmed_bookings?: number;
+}
+
+function formatDay(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB");
+}
+
 export default function BlockedDatesPage() {
   const queryClient = useQueryClient();
   const [newDate, setNewDate] = useState("");
   const [newReason, setNewReason] = useState("");
+  const [clash, setClash] = useState<{ date: string; confirmed: number } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: adminKeys.blockedDates(),
@@ -27,17 +40,25 @@ export default function BlockedDatesPage() {
 
   const addMutation = useMutation({
     mutationFn: (payload: { date: string; reason: string }) =>
-      adminFetch("/admin/blocked-dates", {
+      adminFetch<BlockedDateCreated>("/admin/blocked-dates", {
         method: "POST",
         body: JSON.stringify(payload),
       }),
-    onSuccess: () => {
+    onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "blocked-dates"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "bookings"] });
       setNewDate("");
       setNewReason("");
-      toast.success("Date blocked");
+      const released = created?.released_holds ?? 0;
+      const confirmed = created?.confirmed_bookings ?? 0;
+      toast.success(
+        released > 0
+          ? `Date blocked. ${released} unpaid hold${released === 1 ? "" : "s"} released.`
+          : "Date blocked",
+      );
+      setClash(confirmed > 0 && created ? { date: created.date, confirmed } : null);
     },
-    onError: () => toast.error("Failed to block date"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to block date")),
   });
 
   const deleteMutation = useMutation({
@@ -47,7 +68,7 @@ export default function BlockedDatesPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "blocked-dates"] });
       toast.success("Date unblocked");
     },
-    onError: () => toast.error("Failed to unblock date"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to unblock date")),
   });
 
   function handleAdd(e: React.FormEvent) {
@@ -96,6 +117,21 @@ export default function BlockedDatesPage() {
         </div>
       </form>
 
+      {clash && (
+        <div role="alert" data-testid="blocked-date-clash" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">
+            {clash.confirmed} paid booking{clash.confirmed === 1 ? " is" : "s are"} already on {formatDay(clash.date)}.
+          </p>
+          <p className="mt-1">
+            Blocking the date doesn&apos;t cancel {clash.confirmed === 1 ? "it" : "them"}. Contact the customer
+            {clash.confirmed === 1 ? "" : "s"}, and refund from the booking page if the event can&apos;t go ahead.{" "}
+            <a href={`/admin/bookings?date=${clash.date}`} className="font-semibold underline">
+              View bookings
+            </a>
+          </p>
+        </div>
+      )}
+
       {/* List */}
       <div className="mt-6 overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
         <table className="w-full text-left text-sm">
@@ -114,13 +150,14 @@ export default function BlockedDatesPage() {
             ) : (
               data.map((bd) => (
                 <tr key={bd.id} className="border-b border-gray-50 transition-colors hover:bg-gray-50/50">
-                  <td className="px-4 py-3 font-medium text-gray-800">{new Date(bd.date).toLocaleDateString("en-GB")}</td>
+                  <td className="px-4 py-3 font-medium text-gray-800">{formatDay(bd.date)}</td>
                   <td className="px-4 py-3 text-gray-600">{bd.reason || "—"}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       onClick={() => deleteMutation.mutate(bd.id)}
                       disabled={deleteMutation.isPending}
+                      aria-label={`Unblock ${formatDay(bd.date)}`}
                       className="rounded-md bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600 ring-1 ring-red-200 transition-colors hover:bg-red-100"
                     >
                       Delete

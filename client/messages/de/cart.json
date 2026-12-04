@@ -14,7 +14,15 @@
     "shipping": "Versandkosten werden an der Kasse berechnet",
     "checkout": "Zur Kasse gehen",
     "secureBadge": "Sichere Zahlung über Stripe",
-    "viewCart": "Warenkorb ansehen"
+    "viewCart": "Warenkorb ansehen",
+    "redirecting": "Weiterleitung zur sicheren Kasse…",
+    "checkoutError": "Der Bezahlvorgang konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+    "tooManyAttempts": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es dann erneut.",
+    "onlyLeft": "Nur noch {count} × {name} verfügbar — wir haben Ihren Warenkorb angepasst.",
+    "outOfStock": "{name} ist gerade ausverkauft — wir haben es aus Ihrem Warenkorb entfernt.",
+    "cancelled": "Bezahlung abgebrochen. Ihr Warenkorb ist unverändert.",
+    "decrease": "Menge verringern",
+    "increase": "Menge erhöhen"
   },
   "success": {
     "eyebrow": "Bestellung bestätigt",
@@ -23,6 +31,16 @@
     "total": "Gesamt",
     "orderNumber": "Bestellnummer",
     "viewReceipt": "Beleg anzeigen",
-    "backToShop": "Zurück zum Shop"
+    "backToShop": "Zurück zum Shop",
+    "notPaidTitle": "Zahlung nicht abgeschlossen",
+    "notPaidBody": "Für diese Bestellung ist keine Zahlung eingegangen, es wurde also nichts abgebucht. Ihr Warenkorb ist weiterhin gespeichert.",
+    "returnToCart": "Zurück zum Warenkorb",
+    "otherBrowserTitle": "Bestelldetails hier nicht verfügbar",
+    "otherBrowserBody": "Zum Schutz Ihrer Privatsphäre werden Bestelldetails nur in dem Browser angezeigt, mit dem bestellt wurde.",
+    "notFoundTitle": "Bestellung nicht gefunden",
+    "notFoundBody": "Dieser Bezahlvorgang wurde nicht gefunden. Der Link ist möglicherweise unvollständig oder veraltet.",
+    "errorTitle": "Ihre Bestellung konnte nicht geladen werden",
+    "errorBody": "Beim Prüfen Ihrer Zahlung ist ein Fehler aufgetreten. Falls Ihnen etwas abgebucht wurde, ist Ihre Bestellung sicher — bitte versuchen Sie es gleich noch einmal.",
+    "retry": "Erneut versuchen"
   }
 }

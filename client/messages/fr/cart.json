@@ -14,7 +14,15 @@
     "shipping": "Frais de livraison calculés lors du paiement",
     "checkout": "Passer à la caisse",
     "secureBadge": "Paiement sécurisé via Stripe",
-    "viewCart": "Voir le panier"
+    "viewCart": "Voir le panier",
+    "redirecting": "Redirection vers le paiement sécurisé…",
+    "checkoutError": "Impossible de lancer le paiement. Veuillez réessayer.",
+    "tooManyAttempts": "Trop de tentatives de paiement. Patientez une minute puis réessayez.",
+    "onlyLeft": "Il ne reste que {count} × {name} — nous avons mis votre panier à jour.",
+    "outOfStock": "{name} vient d'être épuisé — nous l'avons retiré de votre panier.",
+    "cancelled": "Paiement annulé. Votre panier est tel que vous l'avez laissé.",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité"
   },
   "success": {
     "eyebrow": "Commande confirmée",
@@ -23,6 +31,16 @@
     "total": "Total",
     "orderNumber": "Numéro de commande",
     "viewReceipt": "Voir le reçu",
-    "backToShop": "Retour à la boutique"
+    "backToShop": "Retour à la boutique",
+    "notPaidTitle": "Paiement non finalisé",
+    "notPaidBody": "Nous n'avons pas reçu le paiement de cette commande : rien n'a été débité. Votre panier est toujours enregistré.",
+    "returnToCart": "Retour au panier",
+    "otherBrowserTitle": "Détails de commande indisponibles ici",
+    "otherBrowserBody": "Pour protéger votre vie privée, les détails de la commande ne s'affichent que dans le navigateur qui l'a passée.",
+    "notFoundTitle": "Commande introuvable",
+    "notFoundBody": "Nous ne trouvons pas ce paiement. Le lien est peut-être incomplet ou périmé.",
+    "errorTitle": "Impossible de charger votre commande",
+    "errorBody": "Un problème est survenu lors de la vérification du paiement. Si vous avez été débité, votre commande est bien enregistrée — réessayez dans un instant.",
+    "retry": "Réessayer"
   }
 }

@@ -24,7 +24,10 @@
     "outOfStock": "缺货",
     "description": "描述",
     "inStock": "有货",
-    "lowStock": "仅剩 {count} 件"
+    "lowStock": "仅剩 {count} 件",
+    "decrease": "减少数量",
+    "increase": "增加数量",
+    "added": "已加入！"
   },
   "reviews": {
     "title": "评价",

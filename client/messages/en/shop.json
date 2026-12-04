@@ -51,7 +51,10 @@
     "outOfStock": "Out of stock",
     "description": "Description",
     "inStock": "In stock",
-    "lowStock": "Only {count} left"
+    "lowStock": "Only {count} left",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "added": "Added!"
   },
   "reviews": {
     "title": "Reviews",

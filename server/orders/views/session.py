@@ -1,66 +1,75 @@
 import hmac
+import logging
 
 import stripe
-from django.conf import settings
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from orders.views.checkout import BUYER_COOKIE_NAME
+from orders.services.buyer import buyer_id_from
+from orders.services.fulfillment import fulfil_checkout_session_safely
+from orders.services.stripe_utils import is_valid_session_id, receipt_url_of, retrieve_session, sget
 
-stripe.api_key = settings.STRIPE_SECRET_KEY
+logger = logging.getLogger(__name__)
 
 
 class SessionDetailView(APIView):
     """
     GET /api/v1/orders/session?session_id=cs_xxx
 
-    Returns order details for the thank-you page. Requires the buyer-id
-    cookie set during /checkout to match the session metadata — prevents
-    IDOR via a leaked Stripe session ID.
+    Order details for the thank-you pages (shop and events). Requires the
+    buyer cookie set at checkout to match the session metadata, so a leaked
+    Stripe session ID shows nothing to anyone else.
+
+    When Stripe reports the session paid, the order or booking is fulfilled
+    here too (idempotently, alongside the webhook), so the customer sees a
+    finished order even if the webhook is late. ``fulfilment`` tells the
+    page what happened: fulfilled / already_fulfilled / unpaid / refunded /
+    error.
     """
 
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request):
-        session_id = request.query_params.get("session_id")
+        session_id = request.query_params.get("session_id", "")
         if not session_id:
             return Response({"error": "session_id required"}, status=400)
+        if not is_valid_session_id(session_id):
+            return Response({"error": "Order not found."}, status=404)
 
-        buyer_cookie = request.COOKIES.get(BUYER_COOKIE_NAME, "")
+        buyer_cookie = buyer_id_from(request)
         if not buyer_cookie:
             return Response({"error": "Not authorised for this order."}, status=403)
 
         try:
-            session = stripe.checkout.Session.retrieve(
-                session_id,
-                expand=["payment_intent.latest_charge"],
-            )
-        except stripe.error.InvalidRequestError:
-            return Response({"error": "Invalid session"}, status=404)
+            session = retrieve_session(session_id)
+        except stripe.InvalidRequestError:
+            return Response({"error": "Order not found."}, status=404)
+        except stripe.StripeError as exc:
+            logger.warning("Could not read Checkout Session %s: %s", session_id, exc)
+            return Response({"error": "Could not load your order. Please refresh in a moment."}, status=502)
 
-        metadata = getattr(session, "metadata", None) or {}
-        expected_buyer = ""
-        try:
-            expected_buyer = metadata.get("buyer_id", "") or ""
-        except AttributeError:
-            expected_buyer = getattr(metadata, "buyer_id", "") or ""
-
+        expected_buyer = sget(sget(session, "metadata"), "buyer_id", "") or ""
         if not expected_buyer or not hmac.compare_digest(buyer_cookie, expected_buyer):
             return Response({"error": "Not authorised for this order."}, status=403)
 
-        receipt_url = ""
-        pi = session.payment_intent
-        if pi and hasattr(pi, "latest_charge") and pi.latest_charge:
-            receipt_url = getattr(pi.latest_charge, "receipt_url", "") or ""
+        payment_status = sget(session, "payment_status", "") or ""
+        result = fulfil_checkout_session_safely(session)
 
-        customer = session.customer_details
-
-        return Response({
-            "customer_name": customer.name if customer else "",
-            "customer_email": customer.email if customer else "",
-            "amount_total": (session.amount_total or 0) / 100,
-            "currency": session.currency or "gbp",
-            "payment_status": session.payment_status or "",
-            "receipt_url": receipt_url,
-        })
+        customer = sget(session, "customer_details")
+        body = {
+            "type": sget(sget(session, "metadata"), "type", "") or "",
+            "customer_name": sget(customer, "name", "") or "",
+            "customer_email": sget(customer, "email", "") or "",
+            "amount_total": (sget(session, "amount_total", 0) or 0) / 100,
+            "currency": sget(session, "currency", "gbp") or "gbp",
+            "payment_status": payment_status,
+            "receipt_url": receipt_url_of(session),
+            "fulfilment": result.status,
+        }
+        if result.order is not None:
+            body["order_reference"] = result.order.id.hex[:8].upper()
+        if result.booking is not None and result.status in ("fulfilled", "already_fulfilled"):
+            body["booking_date"] = result.booking.date.isoformat()
+        return Response(body)

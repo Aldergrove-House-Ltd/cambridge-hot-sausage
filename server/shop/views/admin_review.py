@@ -14,6 +14,8 @@ class AdminReviewViewSet(viewsets.ModelViewSet):
     serializer_class = AdminReviewSerializer
     queryset = Review.objects.select_related("product").order_by("-created_at")
     http_method_names = ["get", "post", "patch", "delete"]
+    filterset_fields = ["is_approved", "product"]
+    search_fields = ["author_name", "author_email", "title", "text", "product__name"]
 
     @action(detail=True, methods=["post"])
     def approve(self, request, pk=None):

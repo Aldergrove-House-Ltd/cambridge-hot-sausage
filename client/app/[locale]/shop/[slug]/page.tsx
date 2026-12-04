@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getProduct } from "@/lib/shop/server";
-import { canonicalFor, pageMetadata, SITE_URL } from "@/lib/seo";
+import { canonicalFor, jsonLd, pageMetadata, SITE_URL } from "@/lib/seo";
 import { ShopProductDetail } from "../../_components/shop-product-detail";
 
 export async function generateMetadata({
@@ -96,7 +96,7 @@ export default async function ProductPage({
     <main className="relative overflow-hidden">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd) }}
       />
       <ShopProductDetail product={product} />
     </main>

@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Link from "next/link";
 import { ArrowLeft, ImagePlus, Plus, Star as StarIcon, Trash2, Upload } from "lucide-react";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 import { RichTextEditor } from "../../../_components/rich-text-editor";
 
@@ -47,37 +47,37 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const updateMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => adminFetch(`/admin/products/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
     onSuccess: () => { invalidate(); toast.success("Product saved"); },
-    onError: () => toast.error("Failed to save product"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to save product")),
   });
 
   const addVariantMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => adminFetch(`/admin/products/${id}/variants`, { method: "POST", body: JSON.stringify(data) }),
     onSuccess: () => { invalidate(); toast.success("Variant added"); },
-    onError: () => toast.error("Failed to add variant"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to add variant")),
   });
 
   const deleteVariantMutation = useMutation({
     mutationFn: (vid: number) => adminFetch(`/admin/variants/${vid}`, { method: "DELETE" }),
     onSuccess: () => { invalidate(); toast.success("Variant deleted"); },
-    onError: () => toast.error("Failed to delete variant"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to delete variant")),
   });
 
   const uploadImageMutation = useMutation({
     mutationFn: (formData: FormData) => adminFetch(`/admin/products/${id}/images`, { method: "POST", body: formData }),
     onSuccess: () => { invalidate(); toast.success("Image uploaded"); },
-    onError: () => toast.error("Failed to upload image"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to upload image")),
   });
 
   const deleteImageMutation = useMutation({
     mutationFn: (imgId: number) => adminFetch(`/admin/images/${imgId}`, { method: "DELETE" }),
     onSuccess: () => { invalidate(); toast.success("Image deleted"); },
-    onError: () => toast.error("Failed to delete image"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to delete image")),
   });
 
   const setPrimaryMutation = useMutation({
     mutationFn: (imgId: number) => adminFetch(`/admin/images/${imgId}`, { method: "PATCH", body: JSON.stringify({ is_primary: true }) }),
     onSuccess: () => { invalidate(); toast.success("Primary image set"); },
-    onError: () => toast.error("Failed to set primary image"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to set primary image")),
   });
 
   function handleSave(e: FormEvent<HTMLFormElement>) {
@@ -208,7 +208,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                       <StarIcon size={10} className="mr-0.5 inline" /> Set primary
                     </button>
                   )}
-                  <button type="button" onClick={() => { if (confirm("Delete this image?")) deleteImageMutation.mutate(img.id); }} className="rounded bg-red-500/80 px-1.5 py-1 text-[10px] font-semibold text-white hover:bg-red-500">
+                  <button type="button" onClick={() => { if (confirm("Delete this image?")) deleteImageMutation.mutate(img.id); }} aria-label="Delete image" title="Delete image" className="rounded bg-red-500/80 px-1.5 py-1 text-[10px] font-semibold text-white hover:bg-red-500">
                     <Trash2 size={10} />
                   </button>
                 </div>
@@ -230,7 +230,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold text-gray-800">£{v.price}</span>
-                <button type="button" onClick={() => { if (confirm("Delete this variant?")) deleteVariantMutation.mutate(v.id); }} className="text-red-400 hover:text-red-600"><Trash2 size={14} /></button>
+                <button type="button" onClick={() => { if (confirm("Delete this variant?")) deleteVariantMutation.mutate(v.id); }} aria-label={`Delete variant ${v.name}`} title="Delete variant" className="text-red-400 hover:text-red-600"><Trash2 size={14} /></button>
               </div>
             </div>
           ))}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 import { StatusBadge } from "../../_components/status-badge";
 import { ADMIN_PAGE_SIZE, Pagination } from "../../_components/pagination";
@@ -54,7 +54,7 @@ export default function MessagesPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "messages"] });
       toast.success("Message status updated");
     },
-    onError: () => toast.error("Failed to update status"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to update status")),
   });
 
   return (
@@ -81,7 +81,8 @@ export default function MessagesPage() {
       {/* Search input */}
       <div className="mt-4">
         <input
-          type="text"
+          type="search"
+          aria-label="Search messages"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           placeholder="Search..."
@@ -117,6 +118,7 @@ export default function MessagesPage() {
                   <td className="px-4 py-3 text-gray-800">{msg.subject}</td>
                   <td className="px-4 py-3">
                     <select
+                      aria-label={`Status of message from ${msg.name}`}
                       value={msg.status}
                       onChange={(e) => statusMutation.mutate({ id: msg.id, status: e.target.value })}
                       className="rounded-md border-0 bg-transparent py-0 text-xs font-semibold focus:ring-2 focus:ring-[#5A1F1F]/20"

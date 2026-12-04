@@ -3,6 +3,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from config.throttling import ProductReviewThrottle
 from shop.models import Product
 from shop.serializers import ReviewCreateSerializer
 
@@ -17,7 +18,9 @@ class ReviewCreateView(generics.CreateAPIView):
     """
 
     serializer_class = ReviewCreateSerializer
+    authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [ProductReviewThrottle]
 
     def create(self, request, *args, **kwargs):
         product = get_object_or_404(

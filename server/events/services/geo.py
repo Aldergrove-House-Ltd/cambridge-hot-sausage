@@ -9,6 +9,7 @@ import math
 from dataclasses import dataclass
 
 import requests
+from django.conf import settings
 from django.core.cache import cache
 
 # Barrow location — Pitch 14 Fitzroy Street
@@ -20,7 +21,6 @@ EARTH_RADIUS_MI = 3958.8
 
 # Nominatim requires a meaningful User-Agent
 NOMINATIM_UA = "CambridgeHotSausage/1.0"
-NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
 
 # Cache reverse-geocode for 24h, keyed by ~11m grid (4 decimal places).
 GEO_CACHE_TTL = 60 * 60 * 24
@@ -60,7 +60,7 @@ def _reverse_geocode(lat: float, lng: float) -> dict | None:
 
     try:
         resp = _SESSION.get(
-            NOMINATIM_URL,
+            settings.NOMINATIM_URL,
             params={
                 "lat": lat,
                 "lon": lng,

@@ -34,16 +34,13 @@ class LoginView(APIView):
             password=serializer.validated_data["password"],
         )
 
-        if user is None:
+        # A valid customer password must not be distinguishable from a
+        # wrong one: a separate "admin access required" answer would tell
+        # an attacker which username/password pairs work elsewhere.
+        if user is None or not user.is_staff:
             return Response(
                 {"error": "Invalid credentials."},
                 status=status.HTTP_401_UNAUTHORIZED,
-            )
-
-        if not user.is_staff:
-            return Response(
-                {"error": "Admin access required."},
-                status=status.HTTP_403_FORBIDDEN,
             )
 
         login(request, user)

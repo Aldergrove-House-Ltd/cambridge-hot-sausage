@@ -14,7 +14,15 @@
     "blocked": "No disponible",
     "past": "Pasado",
     "holdActive": "Fecha retenida hasta las {time}",
-    "holdExpired": "Reserva expirada — por favor selecciona de nuevo"
+    "holdExpired": "Reserva expirada — por favor selecciona de nuevo",
+    "slotTaken": "Lo sentimos, alguien acaba de reservar esa franja. Elige otra.",
+    "tooManyHolds": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "holdFailed": "No hemos podido retener esa fecha. Inténtalo de nuevo.",
+    "cancelled": "Pago cancelado: tu fecha se ha liberado. Elige una fecha para empezar de nuevo.",
+    "holdSummary": "{slot} el {date} está reservado para ti hasta las {time}.",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "differentHours": "¿Necesitas otro horario? <link>Escríbenos</link>."
   },
   "location": {
     "title": "¿Dónde es tu evento?",
@@ -43,7 +51,9 @@
     "email": "Tu correo electrónico",
     "phone": "Número de teléfono (opcional)",
     "submit": "Proceder al pago",
-    "submitting": "Procesando..."
+    "submitting": "Procesando...",
+    "error": "No hemos podido iniciar tu reserva. Inténtalo de nuevo.",
+    "tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
   },
   "success": {
     "eyebrow": "Reserva confirmada",
@@ -53,6 +63,19 @@
     "location": "Ubicación",
     "guests": "Invitados",
     "total": "Total pagado",
-    "backToHome": "Volver al inicio"
+    "backToHome": "Volver al inicio",
+    "backToEvents": "Volver a eventos",
+    "refundedTitle": "Pago reembolsado",
+    "refundedBody": "Tu pago llegó después de que se liberara esta fecha, así que no pudimos confirmar la reserva. Te hemos reembolsado el importe completo en tu tarjeta.",
+    "notPaidTitle": "Pago no completado",
+    "notPaidBody": "No hemos recibido el pago de esta reserva, así que no se ha cobrado nada.",
+    "otherBrowserTitle": "Detalles de la reserva no disponibles aquí",
+    "otherBrowserBody": "Por tu privacidad, los detalles de la reserva solo se muestran en el navegador con el que se hizo.",
+    "notFoundTitle": "Reserva no encontrada",
+    "notFoundBody": "No encontramos este pago. Puede que el enlace esté incompleto o caducado.",
+    "errorTitle": "No hemos podido cargar tu reserva",
+    "errorBody": "Algo salió mal al comprobar tu pago. Si se te ha cobrado, tu reserva está a salvo: inténtalo de nuevo en un momento.",
+    "retry": "Reintentar",
+    "viewReceipt": "Ver recibo"
   }
 }

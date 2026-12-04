@@ -12,3 +12,5 @@ class AdminSubscriberViewSet(viewsets.ModelViewSet):
     serializer_class = AdminSubscriberSerializer
     queryset = Subscriber.objects.order_by("-created_at")
     http_method_names = ["get", "patch"]
+    filterset_fields = ["is_active"]
+    search_fields = ["email"]

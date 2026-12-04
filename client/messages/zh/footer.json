@@ -24,7 +24,10 @@
     "description": "餐车背后的故事、新口味与活动日程,直接发送到你的邮箱。",
     "placeholder": "you@example.com",
     "submit": "订阅",
-    "success": "欢迎加入!请查收邮件以完成确认。"
+    "success": "欢迎加入!请查收邮件以完成确认。",
+    "error": "暂时无法订阅，请重试。",
+    "invalid": "请输入有效的电子邮件地址。",
+    "tooMany": "尝试次数过多，请稍后再试。"
   },
   "social": {
     "follow": "关注我们"

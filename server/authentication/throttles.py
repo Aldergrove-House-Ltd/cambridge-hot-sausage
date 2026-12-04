@@ -2,9 +2,8 @@ from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle
 
 
 class LoginRateThrottle(AnonRateThrottle):
-    """Strict per-IP limit on login attempts. 5/min."""
+    """Strict per-IP limit on login attempts (THROTTLE_LOGIN, default 5/min)."""
 
-    rate = "5/min"
     scope = "login"
 
 
@@ -12,9 +11,9 @@ class LoginUsernameRateThrottle(SimpleRateThrottle):
     """
     Per-username limit on login attempts. Prevents distributed credential
     stuffing where an attacker rotates IPs but reuses the same username.
+    Rate: THROTTLE_LOGIN_USERNAME, default 10/min.
     """
 
-    rate = "10/min"
     scope = "login_username"
 
     def get_cache_key(self, request, view):

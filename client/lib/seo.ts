@@ -11,6 +11,23 @@ export const SITE_DESCRIPTION =
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/opengraph-image`;
 
 /**
+ * Serialise structured data for a `<script type="application/ld+json">`.
+ *
+ * JSON.stringify leaves "<" alone, so a product description containing
+ * "</script><script>…" would close the tag and run what follows. Escaping
+ * <, > and & (and the JS line separators) keeps the data inert while staying
+ * valid JSON.
+ */
+export function jsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+/**
  * Build the canonical URL for a page in a given locale.
  *
  * next-intl is configured with `localePrefix: "as-needed"`, so the default

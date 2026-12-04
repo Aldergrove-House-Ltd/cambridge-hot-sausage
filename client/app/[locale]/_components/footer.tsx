@@ -39,6 +39,8 @@ export function Footer() {
   const tCommon = useTranslations("common");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [newsletterError, setNewsletterError] = useState("");
+  const [subscribing, setSubscribing] = useState(false);
 
   useGSAP(
     () => {
@@ -77,16 +79,27 @@ export function Footer() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!email) return;
+    if (!email || subscribing) return;
+    setSubscribing(true);
+    setNewsletterError("");
     try {
       const res = await fetch("/api/v1/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      if (res.ok) setSubmitted(true);
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        // Tell the visitor instead of leaving them guessing.
+        setNewsletterError(
+          res.status === 400 ? t("newsletter.invalid") : res.status === 429 ? t("newsletter.tooMany") : t("newsletter.error"),
+        );
+      }
     } catch {
-      // Fail silently — non-critical feature
+      setNewsletterError(t("newsletter.error"));
+    } finally {
+      setSubscribing(false);
     }
   }
 
@@ -229,6 +242,7 @@ export function Footer() {
                   onChange={(e) => {
                     setEmail(e.target.value);
                     if (submitted) setSubmitted(false);
+                    if (newsletterError) setNewsletterError("");
                   }}
                   placeholder={t("newsletter.placeholder")}
                   aria-label={t("newsletter.title")}
@@ -236,7 +250,8 @@ export function Footer() {
                 />
                 <button
                   type="submit"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-brand-gold px-5 py-2 text-sm font-semibold text-brand-maroon transition-transform duration-200 hover:scale-[1.04] active:scale-95"
+                  disabled={subscribing}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-brand-gold px-5 py-2 text-sm font-semibold text-brand-maroon transition-transform duration-200 hover:scale-[1.04] active:scale-95 disabled:opacity-70"
                 >
                   {t("newsletter.submit")}
                 </button>
@@ -247,6 +262,11 @@ export function Footer() {
                   className="mt-3 text-xs text-brand-gold"
                 >
                   {t("newsletter.success")}
+                </p>
+              )}
+              {newsletterError && (
+                <p role="alert" className="mt-3 text-xs font-medium text-brand-cream">
+                  {newsletterError}
                 </p>
               )}
             </form>

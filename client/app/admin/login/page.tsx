@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Box, Lock } from "lucide-react";
+import { AdminApiError } from "@/lib/admin/api";
 import { login } from "@/lib/admin/auth";
 
 export default function LoginPage() {
@@ -23,7 +24,12 @@ export default function LoginPage() {
       );
       router.push("/admin");
     } catch (err) {
-      setError(err instanceof Error ? err.message.includes("401") ? "Invalid credentials." : err.message : "Login failed.");
+      if (err instanceof AdminApiError && err.status === 401) setError("Invalid credentials.");
+      else if (err instanceof AdminApiError && err.status === 429) {
+        // The server's own text is DRF's "Request was throttled. Expected
+        // available in N seconds."; the limit is per minute.
+        setError("Too many attempts. Please wait a minute and try again.");
+      } else setError(err instanceof Error ? err.message : "Login failed.");
     } finally {
       setLoading(false);
     }
@@ -79,7 +85,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p className="mt-3 text-sm text-red-600">{error}</p>
+            <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>
           )}
 
           <button

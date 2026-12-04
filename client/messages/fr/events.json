@@ -14,7 +14,15 @@
     "blocked": "Indisponible",
     "past": "Passé",
     "holdActive": "Date retenue jusqu'à {time}",
-    "holdExpired": "Réservation expirée — veuillez sélectionner à nouveau"
+    "holdExpired": "Réservation expirée — veuillez sélectionner à nouveau",
+    "slotTaken": "Désolé, ce créneau vient d'être pris. Veuillez en choisir un autre.",
+    "tooManyHolds": "Trop de tentatives. Patientez une minute puis réessayez.",
+    "holdFailed": "Impossible de retenir cette date. Veuillez réessayer.",
+    "cancelled": "Paiement annulé — votre date a été libérée. Choisissez une date pour recommencer.",
+    "holdSummary": "{slot} le {date} vous est réservé jusqu'à {time}.",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "differentHours": "Besoin d'autres horaires ? <link>Contactez-nous</link>."
   },
   "location": {
     "title": "Où se déroule votre événement ?",
@@ -43,7 +51,9 @@
     "email": "Votre e-mail",
     "phone": "Numéro de téléphone (facultatif)",
     "submit": "Procéder au paiement",
-    "submitting": "Traitement en cours..."
+    "submitting": "Traitement en cours...",
+    "error": "Impossible de lancer votre réservation. Veuillez réessayer.",
+    "tooManyAttempts": "Trop de tentatives. Patientez une minute puis réessayez."
   },
   "success": {
     "eyebrow": "Réservation confirmée",
@@ -53,6 +63,19 @@
     "location": "Lieu",
     "guests": "Invités",
     "total": "Total payé",
-    "backToHome": "Retour à l'accueil"
+    "backToHome": "Retour à l'accueil",
+    "backToEvents": "Retour aux événements",
+    "refundedTitle": "Paiement remboursé",
+    "refundedBody": "Votre paiement est arrivé après la libération de cette date : nous n'avons donc pas pu confirmer la réservation. La totalité du montant a été remboursée sur votre carte.",
+    "notPaidTitle": "Paiement non finalisé",
+    "notPaidBody": "Nous n'avons pas reçu le paiement de cette réservation : rien n'a été débité.",
+    "otherBrowserTitle": "Détails de réservation indisponibles ici",
+    "otherBrowserBody": "Pour protéger votre vie privée, les détails de la réservation ne s'affichent que dans le navigateur qui l'a effectuée.",
+    "notFoundTitle": "Réservation introuvable",
+    "notFoundBody": "Nous ne trouvons pas ce paiement. Le lien est peut-être incomplet ou périmé.",
+    "errorTitle": "Impossible de charger votre réservation",
+    "errorBody": "Un problème est survenu lors de la vérification du paiement. Si vous avez été débité, votre réservation est bien enregistrée — réessayez dans un instant.",
+    "retry": "Réessayer",
+    "viewReceipt": "Voir le reçu"
   }
 }

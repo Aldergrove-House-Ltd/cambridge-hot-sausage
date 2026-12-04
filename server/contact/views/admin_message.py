@@ -12,3 +12,5 @@ class AdminContactMessageViewSet(viewsets.ModelViewSet):
     serializer_class = AdminContactMessageSerializer
     queryset = ContactMessage.objects.order_by("-created_at")
     http_method_names = ["get", "patch"]
+    filterset_fields = ["status"]
+    search_fields = ["name", "email", "subject", "message"]

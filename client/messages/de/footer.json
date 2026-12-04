@@ -24,7 +24,10 @@
     "description": "Geschichten hinter dem Wagen, neue Sorten und Eventtermine — direkt in dein Postfach.",
     "placeholder": "du@beispiel.de",
     "submit": "Abonnieren",
-    "success": "Willkommen an Bord. Bitte E-Mail bestätigen."
+    "success": "Willkommen an Bord. Bitte E-Mail bestätigen.",
+    "error": "Die Anmeldung hat gerade nicht geklappt. Bitte versuchen Sie es erneut.",
+    "invalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    "tooMany": "Zu viele Versuche. Bitte versuchen Sie es später erneut."
   },
   "social": {
     "follow": "Folge uns"

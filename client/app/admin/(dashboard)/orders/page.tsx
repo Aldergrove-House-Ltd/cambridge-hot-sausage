@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 import { StatusBadge } from "../../_components/status-badge";
 import { ADMIN_PAGE_SIZE, Pagination } from "../../_components/pagination";
@@ -24,6 +24,9 @@ interface OrderListItem {
 }
 
 const STATUSES = ["", "pending", "paid", "shipped", "delivered", "cancelled"];
+// Statuses staff may set by hand. Cancelling happens only through a refund
+// (order page), so the money and the status can't disagree.
+const MANUAL_STATUSES = ["paid", "shipped", "delivered"];
 
 export default function OrdersPage() {
   const [statusFilter, setStatusFilter] = useState("");
@@ -59,7 +62,7 @@ export default function OrdersPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
       toast.success("Order status updated");
     },
-    onError: () => toast.error("Failed to update status"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to update status")),
   });
 
   return (
@@ -87,7 +90,8 @@ export default function OrdersPage() {
       {/* Search input */}
       <div className="mt-4">
         <input
-          type="text"
+          type="search"
+          aria-label="Search orders"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           placeholder="Search by name or email..."
@@ -137,14 +141,19 @@ export default function OrdersPage() {
                   <td className="px-4 py-3 font-semibold text-gray-800">£{order.total}</td>
                   <td className="px-4 py-3">
                     <select
+                      aria-label={`Status of order #${order.short_id}`}
                       value={order.status}
                       onChange={(e) => statusMutation.mutate({ id: order.id, status: e.target.value })}
-                      disabled={order.status === "cancelled"}
-                      title={order.status === "cancelled" ? "Refunded orders are locked" : undefined}
+                      disabled={order.status === "cancelled" || statusMutation.isPending}
+                      title={
+                        order.status === "cancelled"
+                          ? "Refunded orders are locked"
+                          : "To cancel an order, refund it from the order page"
+                      }
                       className="rounded-md border-0 bg-transparent py-0 text-xs font-semibold focus:ring-2 focus:ring-[#5A1F1F]/20 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {STATUSES.filter(Boolean).map((s) => (
-                        <option key={s} value={s}>{s}</option>
+                      {(MANUAL_STATUSES.includes(order.status) ? MANUAL_STATUSES : [order.status, ...MANUAL_STATUSES]).map((s) => (
+                        <option key={s} value={s} disabled={!MANUAL_STATUSES.includes(s)}>{s}</option>
                       ))}
                     </select>
                   </td>

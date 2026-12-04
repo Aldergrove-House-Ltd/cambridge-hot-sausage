@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { adminFetch } from "@/lib/admin/api";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 
 interface SubscriberListItem {
@@ -42,7 +42,7 @@ export default function NewsletterPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "subscribers"] });
       toast.success("Subscriber updated");
     },
-    onError: () => toast.error("Failed to update subscriber"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to update subscriber")),
   });
 
   return (
@@ -52,7 +52,8 @@ export default function NewsletterPage() {
       {/* Search input */}
       <div className="mt-4">
         <input
-          type="text"
+          type="search"
+          aria-label="Search subscribers"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search..."
@@ -88,6 +89,7 @@ export default function NewsletterPage() {
                       }`}
                       role="switch"
                       aria-checked={sub.is_active}
+                      aria-label={`${sub.email} subscribed`}
                     >
                       <span
                         className={`pointer-events-none inline-block h-4 w-4 translate-y-0.5 rounded-full bg-white shadow-sm ring-0 transition-transform ${

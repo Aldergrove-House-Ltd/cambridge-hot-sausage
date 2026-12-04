@@ -27,11 +27,33 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+/** A stored cart line we can render and send to checkout. */
+function isCartItem(value: unknown): value is CartItem {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return (
+    Number.isSafeInteger(item.variantId) &&
+    Number.isSafeInteger(item.quantity) &&
+    (item.quantity as number) > 0 &&
+    typeof item.price === "string" &&
+    Number.isFinite(parseFloat(item.price)) &&
+    typeof item.productName === "string"
+  );
+}
+
+/**
+ * The cart lives in localStorage, which the visitor (or an older version of
+ * the site) controls. Anything that isn't a list of well-formed lines is
+ * dropped: rendering a malformed value would crash every page, since this
+ * provider wraps the whole layout. Prices here are for display only; the
+ * server prices every checkout itself.
+ */
 function loadCart(): CartItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
   } catch {
     return [];
   }

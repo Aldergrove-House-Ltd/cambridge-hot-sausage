@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, ImagePlus, Trash2, Upload } from "lucide-react";
-import { adminFetch } from "@/lib/admin/api";
+import { AdminApiError, adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 
 /** How many visible photos the homepage shows (HOMEPAGE_LIMIT in server/gallery/models.py). */
@@ -27,18 +27,9 @@ interface AdminPhoto {
 
 type PhotoChanges = Partial<Pick<AdminPhoto, "alt_text" | "is_visible">>;
 
-/** Pulls the backend's own message out of adminFetch's "API 400: {json}" errors. */
+/** The backend's own message for a failed call, else the fallback. */
 function errorMessage(error: unknown, fallback: string): string {
-  const body = /^API \d+: ([\s\S]*)$/.exec(error instanceof Error ? error.message : "")?.[1];
-  if (body) {
-    try {
-      const first = Object.values(JSON.parse(body) as Record<string, unknown>).flat()[0];
-      if (typeof first === "string") return first;
-    } catch {
-      // Not JSON (a proxy error page, say): use the fallback.
-    }
-  }
-  return fallback;
+  return error instanceof AdminApiError && error.serverMessage ? error.serverMessage : fallback;
 }
 
 export default function GalleryPage() {
@@ -72,7 +63,7 @@ export default function GalleryPage() {
       setPhotos((list) => list.filter((p) => p.id !== id));
       toast.success("Photo deleted");
     },
-    onError: () => toast.error("Couldn't delete the photo"),
+    onError: (error) => toast.error(apiErrorMessage(error, "Couldn't delete the photo")),
   });
 
   const reorder = useMutation({

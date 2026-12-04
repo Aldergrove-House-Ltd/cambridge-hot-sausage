@@ -24,7 +24,10 @@
     "outOfStock": "在庫切れ",
     "description": "商品説明",
     "inStock": "在庫あり",
-    "lowStock": "残り {count} 点"
+    "lowStock": "残り {count} 点",
+    "decrease": "数量を減らす",
+    "increase": "数量を増やす",
+    "added": "追加しました！"
   },
   "reviews": {
     "title": "レビュー",

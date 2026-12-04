@@ -93,6 +93,15 @@ class EventBooking(TimeStampedModel):
             models.Index(fields=["date", "status"]),
             models.Index(fields=["hold_token"]),
         ]
+        constraints = [
+            # One live (held or paid) booking per slot per day, enforced by
+            # the database so concurrent holds can't both succeed.
+            models.UniqueConstraint(
+                fields=["date", "time_slot"],
+                condition=models.Q(status__in=["held", "confirmed"]),
+                name="uniq_live_booking_per_slot",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.date} — {self.status} ({self.customer_name or 'No name'})"

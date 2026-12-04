@@ -14,7 +14,15 @@
     "blocked": "不可用",
     "past": "已过期",
     "holdActive": "日期保留至 {time}",
-    "holdExpired": "保留已过期——请重新选择"
+    "holdExpired": "保留已过期——请重新选择",
+    "slotTaken": "抱歉，该时段刚刚被预订，请选择其他时段。",
+    "tooManyHolds": "尝试次数过多，请稍等一分钟后再试。",
+    "holdFailed": "无法保留该日期，请重试。",
+    "cancelled": "已取消付款——您的日期已释放。请重新选择日期。",
+    "holdSummary": "{date} 的 {slot} 已为您保留至 {time}。",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "differentHours": "需要其他时间？<link>联系我们</link>。"
   },
   "location": {
     "title": "您的活动在哪里？",
@@ -43,7 +51,9 @@
     "email": "您的邮箱",
     "phone": "电话号码（可选）",
     "submit": "前往支付",
-    "submitting": "处理中..."
+    "submitting": "处理中...",
+    "error": "无法开始预订，请重试。",
+    "tooManyAttempts": "尝试次数过多，请稍等一分钟后再试。"
   },
   "success": {
     "eyebrow": "预订已确认",
@@ -53,6 +63,19 @@
     "location": "地点",
     "guests": "宾客",
     "total": "已支付总额",
-    "backToHome": "返回首页"
+    "backToHome": "返回首页",
+    "backToEvents": "返回活动页面",
+    "refundedTitle": "款项已退还",
+    "refundedBody": "您的付款在该日期释放后才到账，因此我们无法确认此预订。全部款项已退回您的银行卡。",
+    "notPaidTitle": "付款未完成",
+    "notPaidBody": "我们尚未收到此预订的付款，因此没有产生任何扣款。",
+    "otherBrowserTitle": "此处无法显示预订详情",
+    "otherBrowserBody": "为保护您的隐私，预订详情仅在预订时使用的浏览器中显示。",
+    "notFoundTitle": "未找到预订",
+    "notFoundBody": "找不到此次结账。链接可能不完整或已过期。",
+    "errorTitle": "无法加载您的预订",
+    "errorBody": "核对付款时出现问题。如果已扣款，您的预订是安全的——请稍后重试。",
+    "retry": "重试",
+    "viewReceipt": "查看收据"
   }
 }

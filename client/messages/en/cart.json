@@ -14,7 +14,15 @@
     "shipping": "Shipping calculated at checkout",
     "checkout": "Proceed to checkout",
     "secureBadge": "Secure payment via Stripe",
-    "viewCart": "View full cart"
+    "viewCart": "View full cart",
+    "redirecting": "Taking you to secure checkout…",
+    "checkoutError": "We couldn't start checkout. Please try again.",
+    "tooManyAttempts": "Too many checkout attempts. Please wait a minute and try again.",
+    "onlyLeft": "Only {count} of {name} left — we've updated your cart.",
+    "outOfStock": "{name} has just sold out — we've removed it from your cart.",
+    "cancelled": "Checkout cancelled. Your cart is just as you left it.",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity"
   },
   "success": {
     "eyebrow": "Order confirmed",
@@ -23,6 +31,16 @@
     "total": "Total",
     "orderNumber": "Order number",
     "viewReceipt": "View receipt",
-    "backToShop": "Back to shop"
+    "backToShop": "Back to shop",
+    "notPaidTitle": "Payment not completed",
+    "notPaidBody": "We haven't received payment for this order, so nothing has been charged. Your cart is still saved.",
+    "returnToCart": "Return to cart",
+    "otherBrowserTitle": "Order details unavailable here",
+    "otherBrowserBody": "For your privacy, order details are only shown in the browser that placed the order.",
+    "notFoundTitle": "Order not found",
+    "notFoundBody": "We couldn't find this checkout. The link may be incomplete or out of date.",
+    "errorTitle": "We couldn't load your order",
+    "errorBody": "Something went wrong while checking your payment. If you were charged, your order is safe — please try again in a moment.",
+    "retry": "Try again"
   }
 }

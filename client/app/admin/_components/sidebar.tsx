@@ -101,6 +101,7 @@ export function Sidebar() {
           <button
             type="button"
             onClick={toggle}
+            aria-label="Close menu"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white lg:hidden"
           >
             <X size={18} />

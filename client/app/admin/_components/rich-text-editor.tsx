@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import rehypeSanitize from "rehype-sanitize";
 import remarkBreaks from "remark-breaks";
+import { markdownSanitizeSchema } from "@/lib/markdown";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
@@ -20,7 +22,12 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
         textareaProps={{ placeholder }}
         height={250}
         preview="live"
-        previewOptions={{ remarkPlugins: [remarkBreaks] }}
+        // The preview parses raw HTML (rehype-raw), so without the sanitizer
+        // a description holding <img onerror=…> ran script in the admin.
+        previewOptions={{
+          remarkPlugins: [remarkBreaks],
+          rehypePlugins: [[rehypeSanitize, markdownSanitizeSchema]],
+        }}
       />
     </div>
   );

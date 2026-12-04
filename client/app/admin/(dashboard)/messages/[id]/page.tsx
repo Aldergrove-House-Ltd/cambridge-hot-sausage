@@ -4,7 +4,8 @@ import { use } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { adminFetch } from "@/lib/admin/api";
+import { toast } from "sonner";
+import { adminFetch, apiErrorMessage } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/query-keys";
 import { StatusBadge } from "../../../_components/status-badge";
 
@@ -39,7 +40,9 @@ export default function MessageDetailPage({ params }: { params: Promise<{ id: st
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "message", Number(id)] });
       queryClient.invalidateQueries({ queryKey: ["admin", "messages"] });
+      toast.success("Message status updated");
     },
+    onError: (error) => toast.error(apiErrorMessage(error, "Failed to update status")),
   });
 
   if (isLoading || !msg) {
@@ -80,6 +83,7 @@ export default function MessageDetailPage({ params }: { params: Promise<{ id: st
         <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">Status</h2>
           <select
+            aria-label="Message status"
             value={msg.status}
             onChange={(e) => statusMutation.mutate(e.target.value)}
             disabled={statusMutation.isPending}

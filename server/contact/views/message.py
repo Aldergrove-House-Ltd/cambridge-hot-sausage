@@ -2,6 +2,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from config.throttling import ContactThrottle
 from contact.serializers import ContactMessageSerializer
 
 
@@ -14,7 +15,9 @@ class ContactMessageCreateView(generics.CreateAPIView):
     """
 
     serializer_class = ContactMessageSerializer
+    authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [ContactThrottle]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

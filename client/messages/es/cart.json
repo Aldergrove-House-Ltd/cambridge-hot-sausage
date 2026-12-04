@@ -14,7 +14,15 @@
     "shipping": "Envío calculado en el pago",
     "checkout": "Proceder al pago",
     "secureBadge": "Pago seguro a través de Stripe",
-    "viewCart": "Ver carrito"
+    "viewCart": "Ver carrito",
+    "redirecting": "Te llevamos al pago seguro…",
+    "checkoutError": "No hemos podido iniciar el pago. Inténtalo de nuevo.",
+    "tooManyAttempts": "Demasiados intentos de pago. Espera un minuto e inténtalo de nuevo.",
+    "onlyLeft": "Solo quedan {count} de {name}: hemos actualizado tu carrito.",
+    "outOfStock": "{name} se acaba de agotar: lo hemos quitado de tu carrito.",
+    "cancelled": "Pago cancelado. Tu carrito sigue tal como lo dejaste.",
+    "decrease": "Reducir la cantidad",
+    "increase": "Aumentar la cantidad"
   },
   "success": {
     "eyebrow": "Pedido confirmado",
@@ -23,6 +31,16 @@
     "total": "Total",
     "orderNumber": "Número de pedido",
     "viewReceipt": "Ver recibo",
-    "backToShop": "Volver a la tienda"
+    "backToShop": "Volver a la tienda",
+    "notPaidTitle": "Pago no completado",
+    "notPaidBody": "No hemos recibido el pago de este pedido, así que no se ha cobrado nada. Tu carrito sigue guardado.",
+    "returnToCart": "Volver al carrito",
+    "otherBrowserTitle": "Detalles del pedido no disponibles aquí",
+    "otherBrowserBody": "Por tu privacidad, los detalles del pedido solo se muestran en el navegador con el que se hizo.",
+    "notFoundTitle": "Pedido no encontrado",
+    "notFoundBody": "No encontramos este pago. Puede que el enlace esté incompleto o caducado.",
+    "errorTitle": "No hemos podido cargar tu pedido",
+    "errorBody": "Algo salió mal al comprobar tu pago. Si se te ha cobrado, tu pedido está a salvo: inténtalo de nuevo en un momento.",
+    "retry": "Reintentar"
   }
 }

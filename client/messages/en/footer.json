@@ -24,7 +24,10 @@
     "description": "Behind-the-barrow stories, new flavours and event dates — straight to your inbox.",
     "placeholder": "you@example.com",
     "submit": "Subscribe",
-    "success": "Welcome aboard. Check your inbox to confirm."
+    "success": "Welcome aboard. Check your inbox to confirm.",
+    "error": "We couldn't sign you up just now. Please try again.",
+    "invalid": "Please enter a valid email address.",
+    "tooMany": "Too many attempts. Please try again later."
   },
   "social": {
     "follow": "Follow us"

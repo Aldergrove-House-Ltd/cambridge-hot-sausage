@@ -5,6 +5,66 @@
 
 const BASE = "/api/v1";
 
+/** A failed admin API call, carrying the backend's own explanation. */
+export class AdminApiError extends Error {
+  readonly status: number;
+  readonly data: unknown;
+  /** The backend's message ("error", "detail" or the first field error). */
+  readonly serverMessage: string | null;
+
+  constructor(status: number, data: unknown, fallback: string) {
+    const serverMessage = messageFrom(data);
+    super(serverMessage ?? fallback);
+    this.name = "AdminApiError";
+    this.status = status;
+    this.data = data;
+    this.serverMessage = serverMessage;
+  }
+}
+
+function messageFrom(data: unknown, field?: string): string | null {
+  if (typeof data === "string") {
+    if (!data.trim() || data.trimStart().startsWith("<")) return null; // an HTML error page
+    const label = field && field !== "non_field_errors" && field !== "detail" && field !== "error"
+      ? `${field.replace(/_/g, " ")}: `
+      : "";
+    return label + data;
+  }
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      const found = messageFrom(item, field);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (data && typeof data === "object") {
+    const record = data as Record<string, unknown>;
+    for (const key of ["error", "detail"]) {
+      if (typeof record[key] === "string") return record[key] as string;
+    }
+    for (const [key, value] of Object.entries(record)) {
+      const found = messageFrom(value, key);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+async function readBody(res: Response): Promise<unknown> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+/** For toasts: "Failed to save product — price: Ensure this value is…". */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof AdminApiError && error.serverMessage) return `${fallback} — ${error.serverMessage}`;
+  return fallback;
+}
+
 function getCsrfToken(): string {
   if (typeof document === "undefined") return "";
   const match = document.cookie.match(/csrftoken=([^;]+)/);
@@ -31,29 +91,28 @@ export async function adminFetch<T>(
   });
 
   if (res.status === 401) {
+    const data = await readBody(res);
     if (typeof window !== "undefined" && !window.location.pathname.includes("/admin/login")) {
       window.location.href = "/admin/login";
     }
-    throw new Error("Unauthorized");
+    throw new AdminApiError(401, data, "Unauthorized");
   }
 
   if (res.status === 403) {
-    // Try to read the error — could be CSRF failure or permission denied
-    const body = await res.text();
-    // CSRF failures contain "CSRF" in the response
-    if (body.includes("CSRF")) {
-      throw new Error("CSRF token expired. Please refresh the page.");
+    // Could be a CSRF failure or permission denied.
+    const data = await readBody(res);
+    if (JSON.stringify(data).includes("CSRF")) {
+      throw new AdminApiError(403, null, "CSRF token expired. Please refresh the page.");
     }
     // Actual permission denied → redirect to login
     if (typeof window !== "undefined" && !window.location.pathname.includes("/admin/login")) {
       window.location.href = "/admin/login";
     }
-    throw new Error("Forbidden");
+    throw new AdminApiError(403, data, "Forbidden");
   }
 
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`API ${res.status}: ${body}`);
+    throw new AdminApiError(res.status, await readBody(res), `Request failed (${res.status})`);
   }
 
   if (res.status === 204) return null as T;

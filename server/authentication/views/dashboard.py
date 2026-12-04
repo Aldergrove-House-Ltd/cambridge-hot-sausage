@@ -23,7 +23,11 @@ class DashboardView(APIView):
     def get(self, request):
         order_stats = Order.objects.aggregate(
             total_orders=Count("id"),
-            orders_revenue=Sum("total", filter=Q(status=Order.Status.PAID)),
+            # Shipped and delivered orders are still paid for; only
+            # refunded (cancelled) and unpaid orders are excluded.
+            orders_revenue=Sum("total", filter=Q(status__in=[
+                Order.Status.PAID, Order.Status.SHIPPED, Order.Status.DELIVERED,
+            ])),
         )
 
         booking_stats = EventBooking.objects.aggregate(

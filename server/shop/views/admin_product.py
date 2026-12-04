@@ -28,6 +28,8 @@ class AdminProductViewSet(viewsets.ModelViewSet):
         .prefetch_related("variants", "images", "categories")
         .order_by("-created_at")
     )
+    filterset_fields = ["is_active", "is_featured"]
+    search_fields = ["name", "slug", "variants__sku", "variants__name"]
 
     def get_serializer_class(self):
         if self.action == "list":

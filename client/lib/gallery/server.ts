@@ -5,6 +5,7 @@
  */
 
 import type { GalleryPhoto } from "@/types/gallery";
+import { internalApiHeaders } from "@/lib/api";
 
 const INTERNAL_API_URL = process.env.INTERNAL_API_URL || "http://localhost:8000";
 
@@ -45,7 +46,7 @@ const STARTER_PHOTOS: GalleryPhoto[] = STARTER.map(([name, width, height, alt], 
 
 export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
   try {
-    const res = await fetch(`${INTERNAL_API_URL}/api/v1/gallery/photos`);
+    const res = await fetch(`${INTERNAL_API_URL}/api/v1/gallery/photos`, { headers: internalApiHeaders() });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     // An empty list is a choice (every photo hidden), not an outage.
     return (await res.json()) as GalleryPhoto[];

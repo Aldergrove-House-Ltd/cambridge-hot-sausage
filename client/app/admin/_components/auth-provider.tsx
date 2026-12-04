@@ -25,7 +25,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setLoading(false));
   }, [router]);
 
-  if (loading) {
+  // Signed out (or not staff): show none of the admin while the redirect to
+  // the login page happens, and don't fire its data requests.
+  if (loading || !user) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#5A1F1F]/20 border-t-[#5A1F1F]" />
