@@ -1,0 +1,21 @@
+{
+  "_comment": "Generated credentials for the throwaway E2E database only (e2e/.state). They exist nowhere else.",
+  "admin": {
+    "username": "e2e-admin",
+    "password": "E2e-bnBtTuqBZSlaw1loNfH3-9x",
+    "email": "e2e-admin@example.test"
+  },
+  "staffUi": {
+    "username": "e2e-staff-ui",
+    "password": "E2e-iG3MB22L2Lf9xbSpgxtH-9x",
+    "email": "e2e-staff-ui@example.test"
+  },
+  "customer": {
+    "username": "e2e-customer",
+    "password": "E2e-Lg1QVYlwkjSKgNnub4Vo-9x",
+    "email": "e2e-customer@example.test"
+  },
+  "throttleVictim": {
+    "username": "e2e-throttle-victim"
+  }
+}
